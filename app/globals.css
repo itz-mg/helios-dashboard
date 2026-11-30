@@ -127,3 +127,34 @@
 .fade-in {
   animation: helios-fade-in 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
+
+/* Power-flow markers travelling along a node's stem, toward or away from the bus. */
+@keyframes helios-flow-down {
+  0% {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+}
+
+@keyframes helios-flow-up {
+  0% {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+}

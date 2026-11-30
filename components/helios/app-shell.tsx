@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { Activity, LayoutGrid, Menu, MessageCircle, Settings, Sun, X, type LucideIcon } from 'lucide-react'
 import { nodes } from '@/lib/nodes'
 import { cn } from '@/lib/utils'
+import { LiveProvider, useLive } from './live-provider'
 
 type NavItem = { href: string; label: string; icon: LucideIcon }
 
@@ -75,7 +76,43 @@ function NavGroup({
   )
 }
 
+/** Sidebar connection line, driven by the live telemetry stream. */
+function SidebarStatus() {
+  const { status, state } = useLive()
+  const label =
+    status === 'offline'
+      ? 'Backend offline'
+      : status === 'connecting'
+        ? 'Connecting…'
+        : status === 'polling'
+          ? 'Polling backend'
+          : state.meta.source === 'hardware'
+            ? 'Live hardware'
+            : 'Simulated telemetry'
+
+  return (
+    <p className="flex items-center gap-2 px-3 text-[12px] text-subtle">
+      <span
+        className={cn(
+          'size-1.5 rounded-full',
+          status === 'offline' ? 'bg-destructive' : status === 'connecting' ? 'bg-border-strong' : 'bg-success',
+        )}
+        aria-hidden="true"
+      />
+      {label}
+    </p>
+  )
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <LiveProvider>
+      <Shell>{children}</Shell>
+    </LiveProvider>
+  )
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
 
@@ -155,10 +192,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             active={pathname.startsWith('/settings')}
             onNavigate={close}
           />
-          <p className="flex items-center gap-2 px-3 text-[12px] text-subtle">
-            <span className="size-1.5 rounded-full bg-border-strong" aria-hidden="true" />
-            Telemetry not connected
-          </p>
+          <SidebarStatus />
         </div>
       </aside>
 

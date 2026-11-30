@@ -59,22 +59,6 @@ export function TextLink({ href, children }: { href: string; children: React.Rea
   )
 }
 
-export function ConnectionStatus({ className }: { className?: string }) {
-  return (
-    <dl className={cn('flex flex-col gap-1 text-[13px] md:items-end', className)}>
-      <div className="flex items-center gap-2">
-        <span className="size-1.5 rounded-full bg-border-strong" aria-hidden="true" />
-        <dt className="sr-only">Connection</dt>
-        <dd className="text-muted-foreground">Telemetry not connected</dd>
-      </div>
-      <div className="flex gap-1.5 text-subtle">
-        <dt>Last update</dt>
-        <dd className="tabular">—</dd>
-      </div>
-    </dl>
-  )
-}
-
 export function Reading({
   label,
   unit,
