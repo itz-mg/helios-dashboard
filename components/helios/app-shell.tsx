@@ -7,6 +7,7 @@ import { Activity, LayoutGrid, Menu, MessageCircle, Settings, Sun, X, type Lucid
 import { nodes } from '@/lib/nodes'
 import { cn } from '@/lib/utils'
 import { LiveProvider, useLive } from './live-provider'
+import { StatusDot } from './live-status'
 
 type NavItem = { href: string; label: string; icon: LucideIcon }
 
@@ -23,8 +24,15 @@ const analysis: NavItem[] = [
 
 function Wordmark() {
   return (
-    <Link href="/" className="flex items-center gap-2.5" aria-label="HELIOS home">
-      <Sun className="size-[18px] text-terracotta" strokeWidth={1.5} aria-hidden="true" />
+    <Link href="/" className="group relative flex items-center gap-2.5" aria-label="HELIOS home">
+      <span className="relative flex size-[18px] items-center justify-center">
+        <span className="halo" aria-hidden="true" />
+        <Sun
+          className="relative size-[18px] text-terracotta motion-safe:animate-[helios-turn_26s_linear_infinite]"
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+      </span>
       <span className="font-serif text-[22px] leading-none tracking-tight">Helios</span>
     </Link>
   )
@@ -38,12 +46,19 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-3 rounded-md px-3 py-2 text-[14px] transition-colors',
+        'relative flex items-center gap-3 rounded-md px-3 py-2 text-[14px] transition-colors',
         active
           ? 'bg-foreground/[0.07] text-foreground'
           : 'text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground',
       )}
     >
+      {active && (
+        <span
+          className="absolute -left-1 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-terracotta motion-safe:animate-[helios-breathe_3.4s_ease-in-out_infinite]"
+          style={{ transformOrigin: 'center' }}
+          aria-hidden="true"
+        />
+      )}
       <Icon className="size-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
       <span>{item.label}</span>
     </Link>
@@ -92,13 +107,7 @@ function SidebarStatus() {
 
   return (
     <p className="flex items-center gap-2 px-3 text-[12px] text-subtle">
-      <span
-        className={cn(
-          'size-1.5 rounded-full',
-          status === 'offline' ? 'bg-destructive' : status === 'connecting' ? 'bg-border-strong' : 'bg-success',
-        )}
-        aria-hidden="true"
-      />
+      <StatusDot tone={status === 'offline' ? 'down' : status === 'connecting' ? 'idle' : 'up'} />
       {label}
     </p>
   )

@@ -8,6 +8,7 @@ import { api } from '@/lib/helios/api'
 import { formatAgo, formatMode, formatNumber, formatPower } from '@/lib/helios/format'
 import { cn } from '@/lib/utils'
 import { useLive } from './live-provider'
+import { StatusDot } from './live-status'
 
 const markdownComponents = {
   p: (props: ComponentProps<'p'>) => <p className="mb-4 last:mb-0" {...props} />,
@@ -132,13 +133,7 @@ function LiveContext() {
     >
       <div className="flex items-center justify-between">
         <h2 className="font-mono text-[10px] tracking-[0.14em] text-subtle">LIVE CONTEXT</h2>
-        <span
-          className={cn(
-            'size-1.5 rounded-full',
-            status === 'offline' ? 'bg-destructive' : status === 'connecting' ? 'bg-border-strong' : 'bg-success',
-          )}
-          aria-hidden="true"
-        />
+        <StatusDot tone={status === 'offline' ? 'down' : status === 'connecting' ? 'idle' : 'up'} />
       </div>
 
       <p className="text-[13px] leading-relaxed text-muted-foreground">
@@ -241,16 +236,23 @@ export function AiChat() {
             {!started ? (
               <div className="my-auto flex flex-col items-center justify-center gap-8 py-10">
                 <h1 className="sr-only">Ask HELIOS</h1>
-                <video
-                  src="/helios-logo.webm"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="auto"
-                  aria-hidden="true"
-                  className="size-48 object-contain md:size-64"
-                />
+                <div className="relative flex items-center justify-center">
+                  <span
+                    className="halo size-56 md:size-72"
+                    style={{ borderRadius: '999px', opacity: 0.5 }}
+                    aria-hidden="true"
+                  />
+                  <video
+                    src="/helios-logo.webm"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="auto"
+                    aria-hidden="true"
+                    className="relative size-48 object-contain md:size-64"
+                  />
+                </div>
                 <div className="flex max-w-[560px] flex-col items-center gap-3 text-center">
                   <p className="font-serif text-[22px] leading-tight tracking-[-0.01em]">Ask about your energy system</p>
                   <p className="text-[14px] leading-relaxed text-muted-foreground">
@@ -265,7 +267,7 @@ export function AiChat() {
                       type="button"
                       disabled={busy}
                       onClick={() => submit(action.prompt)}
-                      className="rounded-full border border-border-strong px-3.5 py-1.5 text-[13px] text-muted-foreground transition-colors hover:border-terracotta hover:text-foreground disabled:opacity-50"
+                      className="rounded-full border border-border-strong px-3.5 py-1.5 text-[13px] text-muted-foreground transition-[color,border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-terracotta hover:text-foreground hover:shadow-[0_6px_18px_-14px_var(--accent)] disabled:opacity-50"
                     >
                       {action.label}
                     </button>

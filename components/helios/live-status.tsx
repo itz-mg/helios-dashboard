@@ -22,6 +22,22 @@ const DOT_TONE = {
   idle: 'bg-border-strong',
 }
 
+const DOT_COLOR = {
+  up: 'var(--success)',
+  down: 'var(--destructive)',
+  idle: 'var(--border-strong)',
+}
+
+/** A status dot whose live state sends out a slow ring. */
+export function StatusDot({ tone, pulse = true, className }: { tone: 'up' | 'down' | 'idle'; pulse?: boolean; className?: string }) {
+  return (
+    <span className={cn('relative inline-flex size-1.5 shrink-0 items-center justify-center', className)} aria-hidden="true">
+      <span className={cn('size-1.5 rounded-full', DOT_TONE[tone])} />
+      {pulse && tone !== 'idle' && <span className="ring-live" style={{ color: DOT_COLOR[tone] }} />}
+    </span>
+  )
+}
+
 /** Compact chip for headers: LIVE / SIMULATED / OFFLINE. */
 export function LiveBadge({ className }: { className?: string }) {
   const { status, state } = useLive()
@@ -42,7 +58,7 @@ export function LiveBadge({ className }: { className?: string }) {
         className,
       )}
     >
-      <span className={cn('size-1.5 rounded-full', status === 'offline' ? 'bg-destructive' : 'bg-success')} aria-hidden="true" />
+      <StatusDot tone={status === 'offline' ? 'down' : 'up'} />
       {status === 'connecting' ? 'CONNECTING' : label}
     </span>
   )
@@ -57,7 +73,7 @@ export function ConnectionStatus({ className }: { className?: string }) {
   return (
     <dl className={cn('flex flex-col gap-1 text-[13px] md:items-end', className)}>
       <div className="flex items-center gap-2">
-        <span className={cn('size-1.5 rounded-full', DOT_TONE[connection.tone])} aria-hidden="true" />
+        <StatusDot tone={connection.tone} />
         <dt className="sr-only">Connection</dt>
         <dd className="text-muted-foreground">{connection.label}</dd>
       </div>

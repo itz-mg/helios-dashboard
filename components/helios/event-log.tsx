@@ -23,13 +23,17 @@ export function EventLog({ limit = 6, className }: { limit?: number; className?:
   }
 
   return (
-    <ol className={cn('border-t', className)}>
+    <ol className={cn('stagger border-t', className)}>
       {visible.map((event) => (
         <li key={event.id} className="flex items-start gap-4 border-b py-3.5">
           <span className="w-16 shrink-0 pt-0.5 font-mono text-[11px] tabular text-subtle">{formatClock(event.timestamp)}</span>
           <span className="pt-1.5">
             <span
-              className={cn('block size-1.5 rounded-full', SEVERITY_DOT[event.severity] ?? 'bg-border-strong')}
+              className={cn(
+                'block size-1.5 rounded-full',
+                SEVERITY_DOT[event.severity] ?? 'bg-border-strong',
+                event.severity !== 'info' && 'motion-safe:animate-pulse',
+              )}
               aria-hidden="true"
             />
           </span>

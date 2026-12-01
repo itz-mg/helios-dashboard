@@ -41,7 +41,7 @@ export function ModeControls({ className }: { className?: string }) {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+      <div className="stagger grid grid-cols-2 gap-2 lg:grid-cols-4">
         {DEMO_MODES.map((scenario) => {
           const active = current === scenario.mode
           const working = busy === scenario.action
@@ -53,8 +53,10 @@ export function ModeControls({ className }: { className?: string }) {
               disabled={disabled}
               aria-pressed={active}
               className={cn(
-                'group flex flex-col gap-1 rounded-lg border px-4 py-3 text-left transition-colors',
-                active ? 'border-terracotta bg-terracotta/[0.06]' : 'border-border hover:bg-foreground/[0.03]',
+                'group flex flex-col gap-1 rounded-lg border px-4 py-3 text-left transition-[background-color,border-color,box-shadow,transform] duration-300',
+                active
+                  ? 'glow-live border-terracotta bg-terracotta/[0.06]'
+                  : 'border-border hover:-translate-y-0.5 hover:border-border-strong hover:bg-foreground/[0.03]',
                 disabled && 'cursor-not-allowed opacity-60',
               )}
             >
@@ -64,10 +66,10 @@ export function ModeControls({ className }: { className?: string }) {
                 ) : applied === scenario.mode ? (
                   <Check className="size-3.5 text-success" strokeWidth={2} aria-hidden="true" />
                 ) : (
-                  <span
-                    className={cn('size-1.5 rounded-full', active ? 'bg-terracotta' : 'bg-border-strong')}
-                    aria-hidden="true"
-                  />
+                  <span className="relative flex size-1.5 items-center justify-center">
+                    <span className={cn('size-1.5 rounded-full', active ? 'bg-terracotta' : 'bg-border-strong')} />
+                    {active && <span className="ring-live" style={{ color: 'var(--accent)' }} />}
+                  </span>
                 )}
                 {scenario.label}
               </span>

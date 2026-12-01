@@ -72,6 +72,7 @@ export function LiveReading({
         <span className={value ? 'text-foreground' : 'text-border-strong'}>{value ?? '—'}</span>
         {displayUnit && <span className={cn('text-[15px]', size === 'xl' && 'text-[17px]', 'text-subtle')}>{displayUnit}</span>}
       </p>
+      {size !== 'md' && <span className="live-mark" aria-hidden="true" />}
       <p className="text-[13px] text-subtle">{resolvedNote}</p>
     </div>
   )

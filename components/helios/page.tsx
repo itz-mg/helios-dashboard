@@ -24,7 +24,12 @@ export function PageHeader({
   return (
     <header className="fade-in flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
       <div className="flex max-w-xl flex-col gap-3">
-        {eyebrow && <p className="text-[13px] text-subtle">{eyebrow}</p>}
+        {eyebrow && (
+          <p className="flex items-center gap-3 text-[13px] text-subtle">
+            <span className="rule-draw" aria-hidden="true" />
+            {eyebrow}
+          </p>
+        )}
         <h1 className="text-balance font-serif text-[34px] font-normal leading-[1.1] tracking-[-0.02em] md:text-[42px]">
           {title}
         </h1>

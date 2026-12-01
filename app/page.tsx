@@ -18,17 +18,17 @@ export default function OverviewPage() {
         <h2 id="readings-heading" className="sr-only">
           Current measurements
         </h2>
-        <div className="grid grid-cols-1 border-y sm:grid-cols-2">
-          <div className="border-b py-10 sm:py-14 sm:pr-10 md:pr-14">
+        <div className="stagger grid grid-cols-1 border-y sm:grid-cols-2">
+          <div className="cell-hover border-b py-10 sm:py-14 sm:pr-10 md:pr-14">
             <LiveReading node="solar" metric="power" kind="power" label="Solar generation" unit="W" size="xl" digits={0} />
           </div>
-          <div className="border-b py-10 sm:border-l sm:py-14 sm:pl-10 md:pl-14">
+          <div className="cell-hover border-b py-10 sm:border-l sm:py-14 sm:pl-10 md:pl-14">
             <LiveReading node="battery" metric="soc" kind="percent" label="Battery charge" unit="%" size="xl" />
           </div>
-          <div className="border-b py-10 sm:border-b-0 sm:py-14 sm:pr-10 md:pr-14">
+          <div className="cell-hover border-b py-10 sm:border-b-0 sm:py-14 sm:pr-10 md:pr-14">
             <LiveReading node="load" metric="power" kind="power" label="Consumption" unit="W" size="xl" digits={0} />
           </div>
-          <div className="py-10 sm:border-l sm:py-14 sm:pl-10 md:pl-14">
+          <div className="cell-hover py-10 sm:border-l sm:py-14 sm:pl-10 md:pl-14">
             <LiveReading node="grid" metric="power" kind="signed-power" label="Grid exchange" unit="W" size="xl" digits={0} />
           </div>
         </div>

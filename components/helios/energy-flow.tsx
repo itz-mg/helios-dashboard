@@ -11,16 +11,27 @@ type Direction = 'up' | 'down' | null
 
 function Stem({ direction, active }: { direction: Direction; active: boolean }) {
   return (
-    <span className="relative flex h-12 w-px items-center justify-center bg-border-strong" aria-hidden="true">
+    <span className="relative flex h-12 w-px items-center justify-center" aria-hidden="true">
+      <span className="absolute inset-y-0 w-px bg-gradient-to-b from-transparent via-border-strong to-transparent" />
       {active && direction && (
-        <span
-          className={cn(
-            'absolute size-[5px] rounded-full bg-terracotta',
-            direction === 'down'
-              ? 'animate-[helios-flow-down_1.8s_linear_infinite]'
-              : 'animate-[helios-flow-up_1.8s_linear_infinite]',
-          )}
-        />
+        <>
+          <span
+            className={cn(
+              'flow-particle absolute size-[5px] rounded-full bg-terracotta',
+              direction === 'down'
+                ? 'animate-[helios-flow-down_1.8s_linear_infinite]'
+                : 'animate-[helios-flow-up_1.8s_linear_infinite]',
+            )}
+          />
+          <span
+            className={cn(
+              'absolute size-[3px] rounded-full bg-terracotta/50',
+              direction === 'down'
+                ? 'animate-[helios-flow-down_1.8s_linear_infinite_-0.9s]'
+                : 'animate-[helios-flow-up_1.8s_linear_infinite_-0.9s]',
+            )}
+          />
+        </>
       )}
     </span>
   )
@@ -79,11 +90,17 @@ function FlowNode({ slug, stem, state }: { slug: NodeSlug; stem: 'below' | 'abov
         href={`/nodes/${node.slug}`}
         className="group flex w-56 flex-col items-center gap-2 rounded-lg px-4 py-4 text-center transition-colors hover:bg-foreground/[0.03]"
       >
-        <Icon
-          className={cn('size-5 transition-colors group-hover:text-terracotta', live.active ? 'text-terracotta' : 'text-muted-foreground')}
-          strokeWidth={1.4}
-          aria-hidden="true"
-        />
+        <span className="relative flex size-7 items-center justify-center">
+          {live.active && <span className="halo" />}
+          <Icon
+            className={cn(
+              'relative size-5 transition-colors group-hover:text-terracotta',
+              live.active ? 'text-terracotta' : 'text-muted-foreground',
+            )}
+            strokeWidth={1.4}
+            aria-hidden="true"
+          />
+        </span>
         <span className="tabular font-mono text-[24px] leading-none tracking-tight text-foreground">{live.value}</span>
         <span className="font-serif text-[20px] leading-tight tracking-[-0.01em]">{node.name}</span>
         <span className="flex items-center gap-2 text-[13px] text-subtle">
@@ -110,7 +127,9 @@ function MobileNode({ slug, state }: { slug: NodeSlug; state: SystemState }) {
           live.active ? 'border-terracotta' : 'border-border-strong',
         )}
         aria-hidden="true"
-      />
+      >
+        {live.active && <span className="ring-live border-terracotta" style={{ color: 'var(--accent)' }} />}
+      </span>
       <Link href={`/nodes/${node.slug}`} className="flex items-center justify-between gap-4 py-4">
         <span className="flex items-center gap-4">
           <Icon className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.4} aria-hidden="true" />
@@ -146,6 +165,7 @@ export function EnergyFlow({ className }: { className?: string }) {
 
         <div className="relative flex h-px items-center" aria-hidden="true">
           <span className="absolute inset-x-[10%] border-t border-dashed border-border-strong" />
+          <span className="sweep-line absolute inset-x-[10%] h-px" />
           <span
             className={cn(
               'absolute left-1/4 size-[7px] -translate-x-1/2 rounded-full border bg-background',
@@ -172,7 +192,7 @@ export function EnergyFlow({ className }: { className?: string }) {
 
       <div className="md:hidden">
         <p className="mb-2 font-mono text-[11px] tracking-[0.12em] text-subtle">12 V DC BUS</p>
-        <ul className="ml-[3px] flex flex-col border-l border-dashed border-border-strong pl-[22px]">
+        <ul className="stagger ml-[3px] flex flex-col border-l border-dashed border-border-strong pl-[22px]">
           <MobileNode slug="solar" state={state} />
           <MobileNode slug="battery" state={state} />
           <MobileNode slug="load" state={state} />

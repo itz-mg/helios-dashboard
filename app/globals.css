@@ -29,6 +29,11 @@
   --warning: #c08a4b;
   --destructive: #b9655b;
 
+  /* Motion tints — the same terracotta, thinned out for glows and sweeps. */
+  --glow-soft: color-mix(in oklab, var(--accent) 12%, transparent);
+  --glow: color-mix(in oklab, var(--accent) 30%, transparent);
+  --sheen: color-mix(in oklab, var(--accent) 52%, transparent);
+
   --radius: 0.5rem;
 }
 
@@ -85,6 +90,27 @@
     font-feature-settings: 'ss01', 'cv11';
   }
 
+  /*
+    A barely-there wash of warm light and engineering-paper dots. It drifts so
+    slowly that it reads as depth rather than movement.
+  */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: -12%;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(38rem 26rem at 78% 4%, color-mix(in oklab, var(--accent) 17%, transparent), transparent 68%),
+      radial-gradient(32rem 24rem at 10% 98%, color-mix(in oklab, var(--success) 13%, transparent), transparent 70%),
+      radial-gradient(color-mix(in oklab, var(--foreground) 7%, transparent) 0.6px, transparent 0.6px);
+    background-size:
+      100% 100%,
+      100% 100%,
+      24px 24px;
+    animation: helios-drift 38s ease-in-out infinite;
+  }
+
   ::selection {
     background: color-mix(in oklab, var(--accent) 24%, transparent);
   }
@@ -113,6 +139,18 @@
   }
 }
 
+/* ------------------------------------------------------------------ motion */
+
+@keyframes helios-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(1.5%, -1.5%, 0) scale(1.06);
+  }
+}
+
 @keyframes helios-fade-in {
   from {
     opacity: 0;
@@ -126,6 +164,199 @@
 
 .fade-in {
   animation: helios-fade-in 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* Children rise into place one after another. Backwards fill so hover
+   transforms are free once the entrance has finished. */
+@keyframes helios-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stagger > * {
+  animation: helios-rise 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+.stagger > *:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.stagger > *:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.stagger > *:nth-child(4) {
+  animation-delay: 180ms;
+}
+
+.stagger > *:nth-child(5) {
+  animation-delay: 240ms;
+}
+
+.stagger > *:nth-child(n + 6) {
+  animation-delay: 300ms;
+}
+
+/* The accent hairline under a page eyebrow, drawn in once. */
+@keyframes helios-draw {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.rule-draw {
+  display: inline-block;
+  height: 1px;
+  width: 2rem;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  animation: helios-draw 1.1s cubic-bezier(0.22, 0.61, 0.36, 1) 0.15s both;
+}
+
+/* Breathing twin of the fade: used for live marks and halos. */
+@keyframes helios-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scaleX(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.live-mark {
+  display: block;
+  height: 2px;
+  width: 2.75rem;
+  border-radius: 999px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--accent), color-mix(in oklab, var(--accent) 8%, transparent));
+  animation: helios-breathe 3.6s ease-in-out infinite;
+}
+
+/* Soft radial halo that swells behind an active icon. */
+@keyframes helios-halo {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.1);
+  }
+}
+
+.halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent) 34%, transparent), transparent 70%);
+  animation: helios-halo 4.4s ease-in-out infinite;
+}
+
+/* Expanding ring around a live status dot. */
+@keyframes helios-ping {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.8);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+.ring-live {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  pointer-events: none;
+  animation: helios-ping 3s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+/* A light that travels along the DC bus now and then. */
+@keyframes helios-sweep {
+  0% {
+    background-position: -40% 0;
+  }
+  100% {
+    background-position: 140% 0;
+  }
+}
+
+.sweep-line {
+  background-image: linear-gradient(90deg, transparent, var(--sheen), transparent);
+  background-size: 32% 100%;
+  background-repeat: no-repeat;
+  animation: helios-sweep 6.5s ease-in-out infinite;
+}
+
+/* Glowing border for the selected scenario. */
+@keyframes helios-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px var(--glow-soft),
+      0 4px 18px -16px var(--accent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px var(--glow),
+      0 14px 34px -16px color-mix(in oklab, var(--accent) 70%, transparent),
+      inset 0 0 26px -20px var(--accent);
+  }
+}
+
+.glow-live {
+  animation: helios-glow 4.8s ease-in-out infinite;
+}
+
+/* Slow turn for the sun mark. */
+@keyframes helios-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Warm wash that fades in under a metric cell on hover. */
+.cell-hover {
+  position: relative;
+  isolation: isolate;
+}
+
+.cell-hover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(75% 80% at 50% 0%, var(--glow-soft), transparent 72%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.cell-hover:hover::after {
+  opacity: 1;
 }
 
 /* Power-flow markers travelling along a node's stem, toward or away from the bus. */
@@ -157,4 +388,8 @@
     transform: translateY(-20px);
     opacity: 0;
   }
+}
+
+.flow-particle {
+  box-shadow: 0 0 7px 1px var(--glow);
 }
