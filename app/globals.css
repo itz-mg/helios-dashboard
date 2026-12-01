@@ -393,3 +393,129 @@
 .flow-particle {
   box-shadow: 0 0 7px 1px var(--glow);
 }
+
+/* ------------------------------------------------------------- living surfaces */
+
+/* Panels sit a hair above the paper, with a warm edge that catches the light. */
+.panel {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--surface) 94%, transparent),
+    color-mix(in oklab, var(--surface) 72%, transparent)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 18px 48px -42px color-mix(in oklab, var(--foreground) 70%, transparent);
+  transition:
+    border-color 0.5s ease,
+    box-shadow 0.5s ease;
+}
+
+.panel:hover {
+  border-color: var(--border-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 28px 60px -46px color-mix(in oklab, var(--foreground) 70%, transparent);
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--accent) 42%, transparent), transparent);
+  opacity: 0.55;
+}
+
+/* A light that keeps travelling along a surface edge. */
+@keyframes helios-seam {
+  0% {
+    background-position: -40% 0;
+  }
+  100% {
+    background-position: 140% 0;
+  }
+}
+
+.seam {
+  background-image: linear-gradient(90deg, transparent, var(--accent), transparent);
+  background-size: 26% 100%;
+  background-repeat: no-repeat;
+  animation: helios-seam 6s linear infinite;
+}
+
+/* Tiny equaliser bars for a live connection. */
+@keyframes helios-signal {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.signal-bar {
+  transform-origin: bottom center;
+  animation: helios-signal 1.9s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------- battery */
+
+.charge-track {
+  border-color: color-mix(in oklab, var(--border-strong) 85%, transparent);
+  background: color-mix(in oklab, var(--secondary) 82%, transparent);
+}
+
+.charge-fill {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--success) 62%, var(--accent)), var(--success));
+  box-shadow: 0 0 12px -4px color-mix(in oklab, var(--success) 70%, transparent);
+  transition: width 1.1s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@keyframes helios-charge-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px var(--glow-soft),
+      0 0 18px -6px color-mix(in oklab, var(--success) 65%, transparent);
+  }
+}
+
+.charge-track-live {
+  animation: helios-charge-glow 4.2s ease-in-out infinite;
+}
+
+.charge-shimmer {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.charge-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  transform: translateX(-120%);
+}
+
+@keyframes helios-charge-shimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+  60%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+.charge-shimmer.is-charging::after {
+  animation: helios-charge-shimmer 2.6s ease-in-out infinite;
+}

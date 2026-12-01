@@ -23,7 +23,6 @@ const ARRAY_WP = 100
 const BATTERY_WH = 84
 const ESSENTIAL_BASE_W = 26
 const NONESSENTIAL_BASE_W = 18
-const HARDWARE_GRACE_MS = config.hardwareGraceMs
 
 /** Demo scenarios: the four buttons on the dashboard. */
 const SCENARIOS = {
@@ -143,7 +142,7 @@ function tariffAt(date = new Date()) {
 }
 
 function hardwareActive() {
-  return Date.now() - sim.lastHardwareAt < HARDWARE_GRACE_MS
+  return Date.now() - sim.lastHardwareAt < config.hardwareGraceMs
 }
 
 /** Called by the MQTT client whenever a real telemetry packet arrives. */
@@ -447,6 +446,14 @@ function isRunning() {
   return sim.running
 }
 
+/** Re-arm the tick timer after the simulator frequency changes. */
+function restart() {
+  if (!sim.running) return false
+  if (sim.timer) clearInterval(sim.timer)
+  sim.timer = setInterval(tick, Math.max(100, Math.round(1000 / config.simulatorHz)))
+  return true
+}
+
 function isPaused() {
   return sim.paused
 }
@@ -618,7 +625,8 @@ function status() {
     paused: sim.paused,
     mode: sim.mode,
     soc: round(sim.soc, 1),
-    hardwareGraceMs: HARDWARE_GRACE_MS,
+    hardwareGraceMs: config.hardwareGraceMs,
+    simulatorHz: config.simulatorHz,
     lastHardwareAt: sim.lastHardwareAt ? new Date(sim.lastHardwareAt).toISOString() : null,
   }
 }
@@ -629,6 +637,7 @@ module.exports = {
   start,
   stop,
   isRunning,
+  restart,
   isPaused,
   getMode,
   setMode,

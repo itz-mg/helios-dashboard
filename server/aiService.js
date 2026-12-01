@@ -444,4 +444,71 @@ function plan() {
   }
 }
 
-module.exports = { query, plan, compactContext, probeOllama, buildPrompt, liveContext, fallbackAnswer }
+/* Re-probe from scratch after the Ollama settings change. */
+function resetProbe() {
+  lastProbeAt = 0
+  expectedOllama = false
+}
+
+function status() {
+  return {
+    online: ollamaOnline,
+    url: config.ollama.url,
+    model: config.ollama.model,
+    timeoutMs: config.ollama.timeoutMs,
+    lastProbeAt: lastProbeAt ? new Date(lastProbeAt).toISOString() : null,
+  }
+}
+
+/** One-shot reachability + model-availability test against a candidate config. */
+async function testOllama(target) {
+  const url = String(target?.url || '').replace(/\/+$/, '')
+  const model = String(target?.model || '')
+  if (!url) return { ok: false, level: 'error', detail: 'No Ollama URL set.' }
+
+  const started = Date.now()
+  const elapsed = () => Date.now() - started
+
+  try {
+    const response = await fetch(`${url}/api/tags`, { signal: AbortSignal.timeout(4000) })
+    if (!response.ok) return { ok: false, level: 'error', detail: `Ollama responded ${response.status}.`, ms: elapsed() }
+
+    const body = await response.json().catch(() => ({}))
+    const names = (body.models || []).map((entry) => entry.name || entry.model).filter(Boolean)
+    const ready = names.some((name) => name === model || (!model.includes(':') && name.split(':')[0] === model))
+
+    if (!ready) {
+      return {
+        ok: true,
+        level: 'warn',
+        detail: names.length
+          ? `Ollama is online, but ${model} is not pulled yet. Run: ollama pull ${model}`
+          : 'Ollama is online, but no models are installed yet.',
+        ms: elapsed(),
+        models: names.slice(0, 12),
+      }
+    }
+
+    return { ok: true, level: 'ok', detail: `${model} is installed and ready.`, ms: elapsed(), models: names.slice(0, 12) }
+  } catch (error) {
+    return {
+      ok: false,
+      level: 'error',
+      detail: error.name === 'TimeoutError' ? 'No response within 4 s.' : `Not reachable at ${url}.`,
+      ms: elapsed(),
+    }
+  }
+}
+
+module.exports = {
+  query,
+  plan,
+  compactContext,
+  probeOllama,
+  buildPrompt,
+  liveContext,
+  fallbackAnswer,
+  resetProbe,
+  status,
+  testOllama,
+}

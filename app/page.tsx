@@ -1,3 +1,4 @@
+import { BatteryCharge } from '@/components/helios/battery-charge'
 import { EnergyFlow } from '@/components/helios/energy-flow'
 import { EventLog } from '@/components/helios/event-log'
 import { LiveNote, LiveBadge, ConnectionStatus } from '@/components/helios/live-status'
@@ -22,8 +23,9 @@ export default function OverviewPage() {
           <div className="cell-hover border-b py-10 sm:py-14 sm:pr-10 md:pr-14">
             <LiveReading node="solar" metric="power" kind="power" label="Solar generation" unit="W" size="xl" digits={0} />
           </div>
-          <div className="cell-hover border-b py-10 sm:border-l sm:py-14 sm:pl-10 md:pl-14">
+          <div className="cell-hover flex flex-col gap-6 border-b py-10 sm:border-l sm:py-14 sm:pl-10 md:pl-14">
             <LiveReading node="battery" metric="soc" kind="percent" label="Battery charge" unit="%" size="xl" />
+            <BatteryCharge className="max-w-[19rem]" />
           </div>
           <div className="cell-hover border-b py-10 sm:border-b-0 sm:py-14 sm:pr-10 md:pr-14">
             <LiveReading node="load" metric="power" kind="power" label="Consumption" unit="W" size="xl" digits={0} />

@@ -22,9 +22,13 @@ let writeApi = null
 let available = false
 let warned = false
 let probeTimer = null
+let lastProbeAt = 0
+let lastError = null
 
 function init() {
   if (!config.influx.enabled) {
+    available = false
+    state.setConnection('influx', false)
     console.log('[influx] disabled via INFLUX_ENABLED=false')
     return
   }
@@ -52,6 +56,7 @@ function init() {
 
 async function probe() {
   if (!influx) return
+  lastProbeAt = Date.now()
   try {
     const response = await fetch(`${config.influx.url}/health`, {
       signal: AbortSignal.timeout(3000),
@@ -68,10 +73,13 @@ async function probe() {
       })
     }
     available = ok && body.status !== 'fail'
+    lastError = available ? null : `Health check returned ${response.status}.`
     state.setConnection('influx', available)
     warned = false
   } catch (error) {
     available = false
+    lastError =
+      error.name === 'TimeoutError' ? 'Health check timed out.' : `Not reachable at ${config.influx.url}.`
     state.setConnection('influx', false)
     if (!warned) {
       warned = true
@@ -144,6 +152,89 @@ function isAvailable() {
   return available
 }
 
+function status() {
+  return {
+    enabled: Boolean(config.influx.enabled),
+    url: config.influx.url,
+    org: config.influx.org,
+    bucket: config.influx.bucket,
+    available,
+    lastProbeAt: lastProbeAt ? new Date(lastProbeAt).toISOString() : null,
+    lastError,
+  }
+}
+
+/** Tear the client down and rebuild it from the live config. */
+function reconfigure() {
+  close()
+  influx = null
+  writeApi = null
+  available = false
+  warned = false
+  lastError = null
+  state.setConnection('influx', false)
+  init()
+  return status()
+}
+
+/** One-shot health + token + bucket test against a candidate configuration. */
+async function test(target) {
+  const url = String(target?.url || '').replace(/\/+$/, '')
+  if (!url) return { ok: false, level: 'error', detail: 'No InfluxDB URL set.' }
+
+  const started = Date.now()
+  const elapsed = () => Date.now() - started
+
+  try {
+    const health = await fetch(`${url}/health`, { signal: AbortSignal.timeout(4000) })
+    const body = await health.json().catch(() => ({}))
+    if (!health.ok || body.status === 'fail') {
+      return { ok: false, level: 'error', detail: `Health endpoint returned ${health.status}.`, ms: elapsed() }
+    }
+
+    if (target.token) {
+      const headers = { authorization: `Token ${target.token}` }
+      const query = target.org ? `?org=${encodeURIComponent(target.org)}` : ''
+      const buckets = await fetch(`${url}/api/v2/buckets${query}`, {
+        headers,
+        signal: AbortSignal.timeout(4000),
+      }).catch(() => null)
+
+      if (buckets && !buckets.ok) {
+        return {
+          ok: false,
+          level: 'warn',
+          detail: `Reachable, but the token was rejected (${buckets.status}). History would not be written.`,
+          ms: elapsed(),
+        }
+      }
+
+      if (buckets) {
+        const list = await buckets.json().catch(() => ({ buckets: [] }))
+        const names = (list.buckets || []).map((entry) => entry.name).filter(Boolean)
+        if (target.bucket && names.length && !names.includes(target.bucket)) {
+          return {
+            ok: true,
+            level: 'warn',
+            detail: `Reachable, but bucket "${target.bucket}" was not found. History falls back to memory.`,
+            ms: elapsed(),
+          }
+        }
+      }
+    }
+
+    const version = body.version ? ` v${body.version}` : ''
+    return { ok: true, level: 'ok', detail: `InfluxDB${version} reachable and authorised.`, ms: elapsed() }
+  } catch (error) {
+    return {
+      ok: false,
+      level: 'error',
+      detail: error.name === 'TimeoutError' ? 'No response within 4 s.' : `Not reachable at ${url}.`,
+      ms: elapsed(),
+    }
+  }
+}
+
 function close() {
   if (probeTimer) clearInterval(probeTimer)
   if (writeApi) {
@@ -155,4 +246,4 @@ function close() {
   }
 }
 
-module.exports = { init, write, queryHistory, isAvailable, close, FIELD_BY_NODE }
+module.exports = { init, write, queryHistory, isAvailable, status, reconfigure, test, close, FIELD_BY_NODE }

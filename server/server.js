@@ -21,6 +21,7 @@ const simulator = require('./simulator')
 const mqttClient = require('./mqttClient')
 const influx = require('./influxClient')
 const ai = require('./aiService')
+const runtimeConfig = require('./runtimeConfig')
 
 const app = express()
 const server = http.createServer(app)
@@ -157,6 +158,10 @@ app.get('/', (_req, res) => {
       'GET /api/events',
       'POST /ai/query',
       'POST /api/simulation',
+      'GET /api/settings',
+      'PUT /api/settings',
+      'POST /api/settings/test',
+      'POST /api/settings/reset',
       'GET /api/health',
       'WS  /',
     ],
@@ -168,6 +173,7 @@ app.get('/api/health', (_req, res) => {
     ok: true,
     uptime_s: Math.round(process.uptime()),
     simulation: simulator.status(),
+    settings: { file: runtimeConfig.runtime().configFile, restartRequired: runtimeConfig.runtime().restartRequired },
     connections: state.systemState.meta.connected,
     counters: state.systemState.meta.counters,
     websocket_clients: clients.size,
@@ -354,6 +360,144 @@ app.post('/api/simulation', (req, res) => {
 
   res.json({ ok: true, simulation: simulator.isRunning(), mode: enabled ? 'simulation' : 'hardware' })
 })
+
+/* --------------------------------------------------------------- settings */
+
+/** Connection status read from the running services, not a fresh probe. */
+function connectionChecks() {
+  const mqttState = mqttClient.status()
+  const influxState = influx.status()
+  const ollamaState = ai.status()
+  const online = state.systemState.meta.connected
+
+  return {
+    mqtt: {
+      ...mqttState,
+      online: Boolean(online.mqtt),
+      detail: !mqttState.enabled
+        ? 'Disabled — the simulator is the only telemetry source.'
+        : mqttState.connected
+          ? `Connected to ${mqttState.url}.`
+          : `Waiting for a broker at ${mqttState.url}.`,
+    },
+    influx: {
+      ...influxState,
+      online: Boolean(online.influx),
+      detail: !influxState.enabled
+        ? 'Disabled — history comes from the in-memory buffer.'
+        : influxState.available
+          ? `Archiving to bucket "${influxState.bucket}".`
+          : (influxState.lastError ?? `No InfluxDB at ${influxState.url}.`),
+    },
+    ollama: {
+      ...ollamaState,
+      online: Boolean(online.ollama),
+      detail: online.ollama === null
+        ? 'Not probed yet.'
+        : ollamaState.online
+          ? `${ollamaState.model} is available.`
+          : `Not reachable at ${ollamaState.url} — the offline responder answers instead.`,
+    },
+  }
+}
+
+function settingsPayload() {
+  return {
+    ok: true,
+    settings: runtimeConfig.publicSettings(),
+    defaults: runtimeConfig.publicDefaults(),
+    secrets: runtimeConfig.secrets(),
+    checks: connectionChecks(),
+    runtime: {
+      ...runtimeConfig.runtime(),
+      uptimeS: Math.round(process.uptime()),
+      simulation: simulator.isRunning(),
+      simulatorPaused: simulator.isPaused(),
+      source: state.systemState.meta.source,
+      nodeCount: NODES.length,
+    },
+  }
+}
+
+/** Apply the side effects of changed settings to the live services. */
+function reactToChanges(changed) {
+  const groups = new Set(changed.map((field) => field.split('.')[0]))
+
+  if (groups.has('mqtt')) mqttClient.reconnect()
+  if (groups.has('influx')) influx.reconfigure()
+  if (groups.has('ollama')) {
+    ai.resetProbe()
+    ai.probeOllama({ force: true }).catch(() => {})
+  }
+  if (changed.includes('simulation.simulatorHz')) simulator.restart()
+
+  state.addEvent({
+    type: 'system',
+    severity: 'info',
+    message: changed.length
+      ? `Configuration updated — ${changed.join(', ')}.`
+      : 'Configuration saved with no changes.',
+    actor: 'operator',
+  })
+}
+
+app.get('/api/settings', (_req, res) => {
+  res.set('cache-control', 'no-store')
+  res.json(settingsPayload())
+})
+
+app.post('/api/settings/test', async (req, res) => {
+  const target = String(req.body?.target || '')
+  if (!['mqtt', 'influx', 'ollama'].includes(target)) {
+    return bad(res, 400, 'Send { "target": "mqtt" | "influx" | "ollama" }.')
+  }
+
+  let candidate
+  try {
+    candidate = runtimeConfig.preview(req.body?.settings)
+  } catch (error) {
+    return bad(res, error.status || 400, error.message)
+  }
+
+  try {
+    const result =
+      target === 'mqtt'
+        ? await mqttClient.probe(candidate.mqtt)
+        : target === 'influx'
+          ? await influx.test(candidate.influx)
+          : await ai.testOllama(candidate.ollama)
+
+    res.set('cache-control', 'no-store')
+    res.json({ ok: true, target, result: { target, ...result }, testedAt: new Date().toISOString() })
+  } catch (error) {
+    console.error(`[settings] ${target} test failed:`, error.message)
+    return bad(res, 500, `The ${target} test could not run.`)
+  }
+})
+
+function writeSettings(req, res, { reset = false } = {}) {
+  let result
+  try {
+    result = reset ? runtimeConfig.reset() : runtimeConfig.apply(req.body?.settings)
+  } catch (error) {
+    return bad(res, error.status || 400, error.message)
+  }
+
+  reactToChanges(result.changed)
+
+  res.set('cache-control', 'no-store')
+  res.json({
+    ...settingsPayload(),
+    ...result,
+    message: result.restartRequired.length
+      ? `Saved. ${result.restartRequired.join(' and ')} takes effect after the backend restarts.`
+      : 'Saved and applied to the running services.',
+  })
+}
+
+app.put(['/api/settings', '/api/config'], (req, res) => writeSettings(req, res))
+app.post(['/api/settings/apply', '/api/config'], (req, res) => writeSettings(req, res))
+app.post('/api/settings/reset', (req, res) => writeSettings(req, res, { reset: true }))
 
 /* ---------------------------------------------------------------- fallbacks */
 

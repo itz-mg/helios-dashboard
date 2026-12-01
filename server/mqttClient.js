@@ -137,4 +137,70 @@ function close() {
   client = null
 }
 
-module.exports = { connect, publish, isConnected, close, TOPICS, COMMAND_TOPICS }
+/** Re-read the live config and open a fresh connection (used after settings change). */
+function reconnect() {
+  close()
+  state.setConnection('mqtt', false)
+  return connect()
+}
+
+function status() {
+  return {
+    enabled: Boolean(config.mqtt.enabled),
+    url: config.mqtt.url,
+    connected: isConnected(),
+    topic: config.mqtt.topic,
+  }
+}
+
+/** One-shot connection test against a candidate configuration. */
+function probe(target, timeoutMs = 5000) {
+  return new Promise((resolve) => {
+    if (!target || !target.url) {
+      resolve({ ok: false, level: 'error', detail: 'No broker URL set.' })
+      return
+    }
+
+    const started = Date.now()
+    let settled = false
+    let probeClient = null
+
+    const finish = (result) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      try {
+        probeClient?.end(true)
+      } catch {
+        /* ignore */
+      }
+      resolve({ ...result, ms: Date.now() - started })
+    }
+
+    const timer = setTimeout(
+      () => finish({ ok: false, level: 'error', detail: `No response from the broker within ${Math.round(timeoutMs / 1000)} s.` }),
+      timeoutMs,
+    )
+
+    try {
+      probeClient = mqtt.connect(target.url, {
+        reconnectPeriod: 0,
+        connectTimeout: timeoutMs,
+        clientId: `helios-probe-${Math.random().toString(16).slice(2, 8)}`,
+        username: target.username || undefined,
+        password: target.password || undefined,
+      })
+    } catch (error) {
+      finish({ ok: false, level: 'error', detail: error.message })
+      return
+    }
+
+    probeClient.on('connect', () => finish({ ok: true, level: 'ok', detail: 'Broker accepted the connection.' }))
+    probeClient.on('error', (error) => finish({ ok: false, level: 'error', detail: error.message }))
+    probeClient.on('close', () => {
+      if (!settled) finish({ ok: false, level: 'error', detail: 'The broker closed the connection.' })
+    })
+  })
+}
+
+module.exports = { connect, publish, isConnected, close, reconnect, status, probe, TOPICS, COMMAND_TOPICS }

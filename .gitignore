@@ -12,3 +12,4 @@ dist
 .env.*.local
 next-env.d.ts
 tsconfig.tsbuildinfo
+.helios-config.json

@@ -3,6 +3,7 @@
 import { getNode, type ReadingKind } from '@/lib/nodes'
 import { formatAgo, formatClock, formatNumber, splitPower } from '@/lib/helios/format'
 import { cn } from '@/lib/utils'
+import { BatteryCharge } from './battery-charge'
 import { LiveChart } from './live-chart'
 import { LiveReading } from './live-reading'
 import { ConnectionStatus } from './live-status'
@@ -59,6 +60,8 @@ export function NodeDetail({ slug }: { slug: string }) {
           unit={node.primaryUnit}
           size="xl"
         />
+
+        {node.slug === 'battery' && <BatteryCharge className="max-w-sm" />}
 
         <dl className="grid grid-cols-1 border-t sm:grid-cols-2">
           {node.measurements.map((measurement, index) => {

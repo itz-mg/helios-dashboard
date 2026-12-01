@@ -150,4 +150,59 @@ export type AiPlanResponse = {
 
 export type LiveStatus = 'connecting' | 'live' | 'polling' | 'offline'
 
+export type HeliosSettings = {
+  simulation: { startInSimulation: boolean; simulatorHz: number; hardwareGraceMs: number }
+  mqtt: { enabled: boolean; url: string; username: string; password: string; reconnectMs: number }
+  influx: { enabled: boolean; url: string; token: string; org: string; bucket: string }
+  ollama: { url: string; model: string; timeoutMs: number }
+  api: { host: string; port: number; corsOrigins: string[] }
+}
+
+export type ConnectionCheck = {
+  ok?: boolean
+  enabled?: boolean
+  online: boolean | null
+  detail: string
+  url?: string
+  model?: string
+  bucket?: string
+  org?: string
+  lastError?: string | null
+  lastProbeAt?: string | null
+  models?: string[]
+  ms?: number
+  level?: 'ok' | 'warn' | 'error'
+}
+
+export type SettingsResponse = {
+  ok: boolean
+  settings: HeliosSettings
+  defaults: HeliosSettings
+  secrets: { mqttPassword: boolean; influxToken: boolean }
+  checks: Record<'mqtt' | 'influx' | 'ollama', ConnectionCheck>
+  runtime: {
+    configFile: string
+    envFile: boolean
+    loadedFromFile: boolean
+    restartRequired: string[]
+    mqttTopic: string
+    uptimeS: number
+    simulation: boolean
+    simulatorPaused: boolean
+    source: string
+    nodeCount: number
+  }
+  changed?: string[]
+  restartRequired?: string[]
+  persisted?: boolean
+  message?: string
+}
+
+export type ConnectionTestResponse = {
+  ok: boolean
+  target: 'mqtt' | 'influx' | 'ollama'
+  result: ConnectionCheck & { target: 'mqtt' | 'influx' | 'ollama' }
+  testedAt: string
+}
+
 export type DemoMode = 'NORMAL' | 'STORM_PREP' | 'ISLAND' | 'PEAK_SHIFT'

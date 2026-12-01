@@ -113,6 +113,20 @@ function SidebarStatus() {
   )
 }
 
+/** A hair-thin light travelling along the top of the content while data is live. */
+function LiveSeam() {
+  const { status } = useLive()
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        'seam pointer-events-none fixed inset-x-0 top-14 z-30 h-px transition-opacity duration-700 lg:left-60 lg:top-0',
+        status === 'live' || status === 'polling' ? 'opacity-70' : 'opacity-0',
+      )}
+    />
+  )
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <LiveProvider>
@@ -206,6 +220,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <main id="main" className="min-h-dvh pt-14 lg:pl-60 lg:pt-0">
+        <LiveSeam />
         {children}
       </main>
     </div>

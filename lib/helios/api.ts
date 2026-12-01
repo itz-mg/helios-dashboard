@@ -2,8 +2,11 @@ import type {
   AiPlanResponse,
   AiQueryResponse,
   AiStatus,
+  ConnectionTestResponse,
+  HeliosSettings,
   HistoryResponse,
   NodeSlug,
+  SettingsResponse,
   Snapshot,
   SystemEvent,
   SystemState,
@@ -64,6 +67,22 @@ export const api = {
     request<{ ok: boolean; simulation: boolean; mode: string }>('/simulation', {
       method: 'POST',
       body: JSON.stringify({ enabled, actor: 'dashboard' }),
+    }),
+  settings: () => request<SettingsResponse>('/settings'),
+  saveSettings: (settings: Partial<HeliosSettings>) =>
+    request<SettingsResponse>('/settings', {
+      method: 'PUT',
+      body: JSON.stringify({ settings }),
+    }),
+  testSetting: (target: 'mqtt' | 'influx' | 'ollama', settings?: Partial<HeliosSettings>) =>
+    request<ConnectionTestResponse>('/settings/test', {
+      method: 'POST',
+      body: JSON.stringify({ target, settings }),
+    }),
+  resetSettings: () =>
+    request<SettingsResponse>('/settings/reset', {
+      method: 'POST',
+      body: JSON.stringify({ actor: 'dashboard' }),
     }),
   query: (question: string, history: { role: 'user' | 'assistant'; content: string }[]) =>
     request<AiQueryResponse>('/ai/query', {
