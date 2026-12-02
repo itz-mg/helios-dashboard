@@ -51,7 +51,10 @@ export function NodeDetail({ slug }: { slug: string }) {
         aside={<ConnectionStatus />}
       />
 
-      <section aria-label={`${node.name} measurements`} className="flex flex-col gap-12">
+      <section
+        aria-label={`${node.name} measurements`}
+        className="slab flex flex-col gap-12 rounded-xl border bg-surface/70 p-6 md:p-8"
+      >
         <LiveReading
           node={node.slug}
           metric={node.primaryMetric}
@@ -63,7 +66,7 @@ export function NodeDetail({ slug }: { slug: string }) {
 
         {node.slug === 'battery' && <BatteryCharge className="max-w-sm" />}
 
-        <dl className="grid grid-cols-1 border-t sm:grid-cols-2">
+        <dl className="deck grid grid-cols-1 border-t sm:grid-cols-2">
           {node.measurements.map((measurement, index) => {
             const formatted = formatMetric(telemetry?.[measurement.metric], measurement.kind, measurement.digits ?? 1)
             return (
@@ -103,7 +106,7 @@ export function NodeDetail({ slug }: { slug: string }) {
 
       <section className="flex flex-col gap-6">
         <SectionTitle title="About this node" />
-        <dl className="grid grid-cols-1 border-t sm:grid-cols-2">
+        <dl className="deck grid grid-cols-1 border-t sm:grid-cols-2">
           {[
             ...node.details,
             {

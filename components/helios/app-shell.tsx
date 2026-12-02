@@ -26,6 +26,8 @@ function Wordmark() {
   return (
     <Link href="/" className="group relative flex items-center gap-2.5" aria-label="HELIOS home">
       <span className="relative flex size-[18px] items-center justify-center">
+        <span className="orb-ring" aria-hidden="true" />
+        <span className="orb-ring orb-ring-2" aria-hidden="true" />
         <span className="halo" aria-hidden="true" />
         <Sun
           className="relative size-[18px] text-terracotta motion-safe:animate-[helios-turn_26s_linear_infinite]"
@@ -40,18 +42,22 @@ function Wordmark() {
 
 function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate: () => void }) {
   const Icon = item.icon
+  const nameplate = item.href === '/ai'
   return (
     <Link
       href={item.href}
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'relative flex items-center gap-3 rounded-md px-3 py-2 text-[14px] transition-colors',
+        'nav-link relative flex items-center gap-3 rounded-md px-3 py-2 text-[14px]',
         active
           ? 'bg-foreground/[0.07] text-foreground'
           : 'text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground',
+        nameplate && 'nameplate text-foreground',
+        nameplate && active && 'nameplate-active',
       )}
     >
+      {nameplate && <span className="nameplate-sheen" aria-hidden="true" />}
       {active && (
         <span
           className="absolute -left-1 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-terracotta motion-safe:animate-[helios-breathe_3.4s_ease-in-out_infinite]"
@@ -60,7 +66,7 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
         />
       )}
       <Icon className="size-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-      <span>{item.label}</span>
+      <span className={cn(nameplate && 'nameplate-label')}>{item.label}</span>
     </Link>
   )
 }
@@ -154,6 +160,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-dvh">
+      <div className="depth-floor" aria-hidden="true" />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-foreground focus:px-3 focus:py-2 focus:text-background"
@@ -187,10 +194,11 @@ function Shell({ children }: { children: React.ReactNode }) {
       <aside
         aria-label="Primary"
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r bg-secondary px-4 pb-5 pt-6 transition-[transform,visibility] duration-200 lg:w-60 lg:visible lg:translate-x-0',
+          'sidebar fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r bg-secondary px-4 pb-5 pt-6 transition-[transform,visibility] duration-200 lg:w-60 lg:visible lg:translate-x-0',
           open ? 'visible translate-x-0' : 'invisible -translate-x-full',
         )}
       >
+        <span className="sidebar-beam" aria-hidden="true" />
         <div className="flex items-center justify-between px-3">
           <Wordmark />
           <button
@@ -219,7 +227,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <main id="main" className="min-h-dvh pt-14 lg:pl-60 lg:pt-0">
+      <main id="main" className="stage min-h-dvh pt-14 lg:pl-60 lg:pt-0">
         <LiveSeam />
         {children}
       </main>

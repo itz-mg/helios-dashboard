@@ -124,7 +124,7 @@ export function HistoryView() {
         />
       </div>
 
-      <section aria-label="Summary" className="grid grid-cols-1 border-t sm:grid-cols-3">
+      <section aria-label="Summary" className="deck grid grid-cols-1 border-t sm:grid-cols-3">
         <div className="border-b py-8 sm:border-b-0 sm:pr-8">
           <Reading
             label="Average"

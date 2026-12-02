@@ -40,7 +40,10 @@ export function BatteryCharge({ className, compact = false }: { className?: stri
       </div>
 
       <div
-        className={cn('charge-track relative h-2.5 w-full overflow-hidden rounded-full border', charging && 'charge-track-live')}
+        className={cn(
+          'charge-cell charge-track relative h-3.5 w-full overflow-hidden rounded-full border',
+          charging && 'charge-track-live',
+        )}
         role="meter"
         aria-valuenow={Math.round(level)}
         aria-valuemin={0}

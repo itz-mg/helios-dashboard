@@ -202,8 +202,8 @@ export function LiveChart({
   const last = points[points.length - 1]?.t
 
   return (
-    <figure className={cn('flex flex-col gap-3', className)} aria-label={label}>
-      <div className="relative border-b" style={{ height }}>
+    <figure className={cn('chart-stage flex flex-col gap-3', className)} aria-label={label}>
+      <div className="chart-3d relative border-b" style={{ height }}>
         <canvas ref={canvasRef} role="img" aria-label={`${label} time series`} />
 
         {points.length === 0 && !loading && (

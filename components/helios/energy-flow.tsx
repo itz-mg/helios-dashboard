@@ -88,7 +88,7 @@ function FlowNode({ slug, stem, state }: { slug: NodeSlug; stem: 'below' | 'abov
       {stem === 'above' && stemEl}
       <Link
         href={`/nodes/${node.slug}`}
-        className="group flex w-56 flex-col items-center gap-2 rounded-lg px-4 py-4 text-center transition-colors hover:bg-foreground/[0.03]"
+        className="node-plate group flex w-56 flex-col items-center gap-2 rounded-lg px-4 py-4 text-center transition-colors hover:bg-foreground/[0.03]"
       >
         <span className="relative flex size-7 items-center justify-center">
           {live.active && <span className="halo" />}
@@ -163,7 +163,7 @@ export function EnergyFlow({ className }: { className?: string }) {
           <FlowNode slug="grid" stem="below" state={state} />
         </div>
 
-        <div className="relative flex h-px items-center" aria-hidden="true">
+        <div className="bus-plane relative flex h-px items-center" aria-hidden="true">
           <span className="absolute inset-x-[10%] border-t border-dashed border-border-strong" />
           <span className="sweep-line absolute inset-x-[10%] h-px" />
           <span

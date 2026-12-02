@@ -519,3 +519,472 @@
 .charge-shimmer.is-charging::after {
   animation: helios-charge-shimmer 2.6s ease-in-out infinite;
 }
+
+/* ================================================================== depth */
+
+/* Every surface now lives in a shallow perspective field, so a card can
+   lift off the paper without disturbing the layout around it. */
+.stage {
+  perspective: 1400px;
+  perspective-origin: 50% -10%;
+}
+
+/* A receding floor of engineering paper that keeps sliding toward you. */
+.depth-floor {
+  position: fixed;
+  inset: auto 0 -18vh;
+  height: 72vh;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.5;
+  mask-image: linear-gradient(to top, #000 4%, transparent 80%);
+}
+
+.depth-floor::before {
+  content: '';
+  position: absolute;
+  inset: -70% -45%;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--foreground) 11%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 11%, transparent) 1px, transparent 1px);
+  background-size: 72px 72px;
+  transform: rotateX(76deg);
+  transform-origin: 50% 0;
+  animation: helios-floor 16s linear infinite;
+}
+
+@keyframes helios-floor {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 72px;
+  }
+}
+
+.depth-floor::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(color-mix(in oklab, var(--accent) 55%, transparent) 1.2px, transparent 1.2px),
+    radial-gradient(color-mix(in oklab, var(--success) 45%, transparent) 1px, transparent 1px);
+  background-size: 210px 190px, 320px 280px;
+  animation: helios-motes 26s ease-in-out infinite alternate;
+}
+
+@keyframes helios-motes {
+  from {
+    background-position: 0 0, 40px 60px;
+    opacity: 0.45;
+  }
+  to {
+    background-position: 120px -90px, -60px -140px;
+    opacity: 0.9;
+  }
+}
+
+/* Cards breathe in and out of the page, each on its own slow clock. */
+@keyframes helios-levitate {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(var(--tx, 1.2deg)) rotateY(var(--ty, 0deg));
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotateX(calc(var(--tx, 1.2deg) * -0.6)) rotateY(calc(var(--ty, 0deg) + 1.1deg));
+  }
+}
+
+.slab,
+.panel {
+  transform-style: preserve-3d;
+  animation: helios-levitate var(--levitate, 12s) cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  animation-delay: var(--levitate-delay, 0s);
+  transition:
+    translate 0.6s cubic-bezier(0.22, 0.61, 0.36, 1),
+    scale 0.6s cubic-bezier(0.22, 0.61, 0.36, 1),
+    rotate 0.6s cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 0.6s ease,
+    border-color 0.5s ease,
+    background-color 0.5s ease;
+}
+
+.panel {
+  --tx: 1deg;
+}
+
+/* Measurement cells keep their grid lines true, so the life under them comes
+   from a slow warm breath rather than a tilt that would open the borders. */
+.tilt-cell {
+  position: relative;
+  transform-style: preserve-3d;
+  transition:
+    translate 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+    scale 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+    rotate 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.tilt-cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(80% 100% at 50% 0%, var(--glow-soft), transparent 72%);
+  animation: helios-cell-breathe 9s ease-in-out infinite;
+  animation-delay: var(--levitate-delay, 0s);
+}
+
+@keyframes helios-cell-breathe {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* Hover rides on the individual translate/rotate/scale properties, so the
+   levitation is never interrupted and the card glides instead of blinking. */
+.slab:hover,
+.panel:hover,
+.tilt-cell:hover {
+  translate: 0 -6px;
+  scale: 1.012;
+  rotate: x -4deg;
+  border-color: var(--border-strong);
+}
+
+/* Phases staggered so a row never moves in lockstep. */
+.deck > * {
+  --levitate-delay: 0s;
+}
+
+.deck > *:nth-child(2n) {
+  --levitate-delay: -3.1s;
+}
+
+.deck > *:nth-child(3n) {
+  --levitate-delay: -5.7s;
+}
+
+.deck > *:nth-child(4n + 2) {
+  --levitate-delay: -8.3s;
+}
+
+/* A slab is a card with thickness: lit top edge, cast shadow, slow sheen. */
+.slab {
+  position: relative;
+  border-radius: 0.75rem;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--surface) 96%, transparent),
+    color-mix(in oklab, var(--surface) 76%, transparent)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 color-mix(in oklab, var(--border-strong) 65%, transparent),
+    0 1px 0 color-mix(in oklab, var(--border-strong) 85%, transparent),
+    0 22px 38px -32px color-mix(in oklab, var(--foreground) 65%, transparent),
+    0 46px 72px -58px color-mix(in oklab, var(--foreground) 55%, transparent);
+}
+
+.slab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, 0.38) 47%, transparent 63%);
+  background-size: 220% 100%;
+  animation: helios-sheen 10s ease-in-out infinite;
+}
+
+@keyframes helios-sheen {
+  0% {
+    background-position: 135% 0;
+  }
+  55%,
+  100% {
+    background-position: -65% 0;
+  }
+}
+
+/* Headings sit slightly above their own shadow. */
+h1,
+h2 {
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6),
+    0 14px 26px -20px color-mix(in oklab, var(--foreground) 60%, transparent);
+}
+
+/* Orbits turning around the sun mark. */
+.orb-ring {
+  position: absolute;
+  inset: -5px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+  pointer-events: none;
+  animation: helios-orbit 14s linear infinite;
+}
+
+.orb-ring-2 {
+  inset: -3px;
+  border-color: color-mix(in oklab, var(--success) 30%, transparent);
+  animation-duration: 9s;
+  animation-direction: reverse;
+}
+
+@keyframes helios-orbit {
+  from {
+    transform: rotateX(68deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(68deg) rotateZ(360deg);
+  }
+}
+
+/* Charts are tilted back on a desk, and straighten when you look at them. */
+.chart-stage {
+  perspective: 1300px;
+}
+
+.chart-3d {
+  transform: rotateX(12deg) rotateY(-3deg) scale(0.985);
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.chart-3d:hover {
+  transform: rotateX(0deg) rotateY(0deg) scale(1);
+}
+
+/* The DC bus is a rail; nodes hover above it at different depths. */
+.bus-plane {
+  perspective: 800px;
+  transform-style: preserve-3d;
+}
+
+.node-plate {
+  transform-style: preserve-3d;
+  transform: translateZ(14px);
+  transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.node-plate:hover {
+  transform: translateZ(42px) rotateX(-4deg) rotateY(2deg);
+}
+
+/* The battery gauge is a shallow trough cut into the panel. */
+.charge-cell {
+  transform-style: preserve-3d;
+  transform: rotateX(24deg);
+  transform-origin: 50% 50%;
+  box-shadow:
+    inset 0 1px 2px color-mix(in oklab, var(--foreground) 24%, transparent),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.7),
+    0 10px 16px -14px color-mix(in oklab, var(--foreground) 55%, transparent);
+  transition: transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.charge-cell:hover {
+  transform: rotateX(0deg);
+}
+
+/* Event rows step out of the page as you pass over them. */
+.depth-row {
+  transform-style: preserve-3d;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1),
+    background-color 0.45s ease;
+}
+
+.depth-row:hover {
+  transform: translateZ(14px) translateX(3px);
+  background-color: color-mix(in oklab, var(--surface) 65%, transparent);
+}
+
+/* --------------------------------------------------------------- sidebar */
+
+/* The rail breathes: a light runs up its edge and a warm pool drifts below. */
+.sidebar {
+  overflow: hidden;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--secondary) 97%, transparent),
+    color-mix(in oklab, var(--secondary) 70%, transparent)
+  );
+  box-shadow:
+    inset -1px 0 0 var(--border),
+    0 26px 60px -52px color-mix(in oklab, var(--foreground) 70%, transparent);
+}
+
+.sidebar-beam {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  pointer-events: none;
+  background-image: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in oklab, var(--accent) 60%, transparent),
+    transparent
+  );
+  background-size: 100% 28%;
+  background-repeat: no-repeat;
+  animation: helios-sidebar-beam 10s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+@keyframes helios-sidebar-beam {
+  0% {
+    background-position: 0 -30%;
+  }
+  100% {
+    background-position: 0 130%;
+  }
+}
+
+.sidebar::after {
+  content: '';
+  position: absolute;
+  inset: auto -30% -25%;
+  height: 55%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 18%, transparent), transparent);
+  animation: helios-sidebar-glow 13s ease-in-out infinite;
+}
+
+@keyframes helios-sidebar-glow {
+  0%,
+  100% {
+    transform: translate3d(-6%, 4%, 0) scale(0.9);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translate3d(8%, -4%, 0) scale(1.1);
+    opacity: 0.85;
+  }
+}
+
+/* Nav rows lean toward the cursor while a light wipes across them. */
+.nav-link {
+  transform-style: preserve-3d;
+  transition:
+    translate 0.4s cubic-bezier(0.22, 0.61, 0.36, 1),
+    background-color 0.4s ease,
+    color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+
+.nav-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, transparent, color-mix(in oklab, var(--accent) 16%, transparent), transparent);
+  background-size: 45% 100%;
+  background-repeat: no-repeat;
+  background-position: -60% 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.nav-link:hover::before {
+  opacity: 1;
+  animation: helios-nav-sweep 1.2s ease-in-out;
+}
+
+@keyframes helios-nav-sweep {
+  from {
+    background-position: -70% 0;
+  }
+  to {
+    background-position: 170% 0;
+  }
+}
+
+.nav-link:hover {
+  translate: 3px 0;
+}
+
+.nav-link svg {
+  transition:
+    transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1),
+    color 0.4s ease;
+}
+
+.nav-link:hover svg {
+  transform: rotate(-8deg) scale(1.12);
+}
+
+/* The Ask HELIOS nameplate: an engraved brass plate, lit from the top edge. */
+.nameplate {
+  margin-top: 0.4rem;
+  isolation: isolate;
+  border: 1px solid color-mix(in oklab, var(--accent) 42%, var(--border-strong));
+  border-radius: 9px;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--accent) 13%, var(--surface)),
+    color-mix(in oklab, var(--accent) 3%, var(--surface))
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 0 color-mix(in oklab, var(--accent) 26%, transparent),
+    0 1px 0 color-mix(in oklab, var(--border-strong) 85%, transparent),
+    0 14px 22px -18px color-mix(in oklab, var(--accent) 80%, transparent);
+}
+
+.nameplate:hover {
+  translate: 0 -3px;
+  rotate: x -3deg;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 color-mix(in oklab, var(--accent) 32%, transparent),
+    0 1px 0 color-mix(in oklab, var(--border-strong) 85%, transparent),
+    0 22px 32px -20px color-mix(in oklab, var(--accent) 80%, transparent);
+}
+
+.nameplate-label {
+  font-family: var(--font-serif);
+  letter-spacing: 0.005em;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.85),
+    0 -1px 0 color-mix(in oklab, var(--accent) 30%, transparent);
+}
+
+.nameplate-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: linear-gradient(105deg, transparent 34%, rgba(255, 255, 255, 0.6) 47%, transparent 60%);
+  background-size: 220% 100%;
+  animation: helios-sheen 7s ease-in-out infinite;
+  opacity: 0.55;
+}
+
+.nameplate-active {
+  border-color: var(--accent);
+  background-color: transparent;
+  animation: helios-nameplate 5s ease-in-out infinite;
+}
+
+@keyframes helios-nameplate {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      0 0 0 1px var(--glow),
+      0 12px 24px -14px color-mix(in oklab, var(--accent) 80%, transparent);
+  }
+}
