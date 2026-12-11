@@ -1132,6 +1132,17 @@
   }
 }
 
+/* The photo skies breathe: a very slow Ken Burns zoom and drift, so the
+   photograph feels alive instead of a static wallpaper. */
+@keyframes helios-ken-burns {
+  from {
+    transform: scale(1) translate(0, 0);
+  }
+  to {
+    transform: scale(1.08) translate(-0.6%, 0.8%);
+  }
+}
+
 /* Crisis: the whole page goes dramatic. The body wash turns deep red, the
    panel gets a red rim light, and the sun's tick ring turns crimson and
    spins faster — while the core keeps shining, because the sun is still up:

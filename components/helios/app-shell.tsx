@@ -136,7 +136,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
 
-      <header className="fixed inset-x-0 top-0 z-40 bg-black/85 backdrop-blur-md">
+      <header className="fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-black via-black/85 to-black/55 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-6 md:px-12 lg:px-16">
           <Wordmark />
 

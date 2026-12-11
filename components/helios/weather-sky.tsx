@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Cloud, CloudDrizzle, CloudLightning, CloudRain, CloudSun, Moon, Snowflake, Sun } from 'lucide-react'
 import type { WeatherCondition, WeatherState } from '@/lib/helios/types'
+import type { SkyPhoto } from '@/lib/helios/sky-photos'
 import { useLive } from './live-provider'
 import { useCrisis } from './crisis-shell'
 import { cn } from '@/lib/utils'
@@ -400,17 +401,37 @@ function Precipitation({ kind, intensity, storm }: { kind: 'rain' | 'snow' | nul
 
 /**
  * The overview's living sky, iPhone-weather style: a full-screen backdrop
- * that changes with the weather — bright blue with drifting clouds on a
- * sunny day, grey and heavy when it clouds over, realistic canvas rain with
- * lightning when it storms, stars and a moon at night. Portaled to
- * document.body so it sits behind the page content (the main element is
- * z-10 above it) and never scrolls away.
+ * that changes with the weather — now real photographs, embedded in
+ * lib/helios/sky-photos.ts: a bright blue sky full of cumulus on a sunny
+ * day, dark turbulent clouds when it rains, a giant black storm cloud with
+ * canvas rain and lightning when it storms, the Milky Way at night. A slow
+ * Ken Burns zoom keeps the photo alive, and a dark veil over every sky keeps
+ * the page in dark mode and melts the top into the nav bar. The procedural
+ * gradients underneath are the fallback until the photos load (or if they
+ * ever fail). Portaled to document.body so it sits behind the page content
+ * (the main element is z-10 above it) and never scrolls away.
  */
 export function WeatherSky() {
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   const weather = useWeather()
   const crisis = useCrisis()
+  const [photoLoaded, setPhotoLoaded] = useState<Partial<Record<WeatherCondition, boolean>>>({})
+  const [photoFailed, setPhotoFailed] = useState<Partial<Record<WeatherCondition, boolean>>>({})
+  // The photographs live in their own chunk (lib/helios/sky-photos.ts) and
+  // load after the first paint; the gradient sky shows until they arrive.
+  const [photos, setPhotos] = useState<Record<WeatherCondition, SkyPhoto> | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    import('@/lib/helios/sky-photos')
+      .then((mod) => {
+        if (!cancelled) setPhotos(mod.SKY_PHOTOS)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   if (!mounted) return null
 
@@ -418,10 +439,13 @@ export function WeatherSky() {
   const precipitating = weather.rainIntensity > 0.05 && weather.condition !== 'clear' && weather.condition !== 'partly'
   const kind: 'rain' | 'snow' | null = weather.condition === 'snow' ? 'snow' : precipitating ? 'rain' : null
   const storm = weather.condition === 'storm'
+  // A real photograph is showing for this condition — hide the procedural
+  // clouds, sun glow and stars, which would look fake on top of a photo.
+  const photoOk = !!photoLoaded[sky] && !photoFailed[sky]
 
   return createPortal(
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-      {/* sky gradients, crossfading between conditions */}
+      {/* sky gradients, crossfading between conditions (also the fallback) */}
       {(Object.keys(SKIES) as WeatherCondition[]).map((key) => (
         <div
           key={key}
@@ -430,17 +454,43 @@ export function WeatherSky() {
         />
       ))}
 
+      {/* real photographs, one per condition, crossfading */}
+      {photos &&
+        (Object.keys(photos) as WeatherCondition[]).map((key) => {
+          const photo = photos[key]
+          const active = sky === key
+          return (
+            <img
+              key={key}
+              src={photo.src}
+              alt=""
+              draggable={false}
+              onLoad={() => setPhotoLoaded((prev) => ({ ...prev, [key]: true }))}
+              onError={() => setPhotoFailed((prev) => ({ ...prev, [key]: true }))}
+              className={cn(
+                'absolute inset-0 w-full object-cover transition-opacity duration-[2500ms]',
+                photo.frameHeight ?? 'h-full',
+                photo.frameHeight ? 'object-top' : undefined,
+              )}
+              style={{
+                opacity: active && photoLoaded[key] && !photoFailed[key] ? 1 : 0,
+                animation: active ? 'helios-ken-burns 70s ease-in-out infinite alternate' : undefined,
+              }}
+            />
+          )
+        })}
+
       {/* the sun's light, top-left, behind the hero's sun dial */}
       <div
         className="absolute -left-48 -top-48 size-[46rem] rounded-full transition-opacity duration-[2000ms]"
         style={{
           background: 'radial-gradient(circle, rgb(255 214 140 / 0.5), rgb(255 180 80 / 0.16) 45%, transparent 70%)',
-          opacity: SUN_GLOW[sky],
+          opacity: photoOk ? 0 : SUN_GLOW[sky],
         }}
       />
 
-      {/* night: stars and moon */}
-      <div className="absolute inset-0 transition-opacity duration-[2000ms]" style={{ opacity: sky === 'night' ? 1 : 0 }}>
+      {/* night: stars and moon (only while no night photo is showing) */}
+      <div className="absolute inset-0 transition-opacity duration-[2000ms]" style={{ opacity: sky === 'night' && !photoOk ? 1 : 0 }}>
         <Stars />
         <div
           className="absolute right-[4%] top-[6%] size-16 rounded-full"
@@ -451,20 +501,22 @@ export function WeatherSky() {
         />
       </div>
 
-      {/* drifting clouds, density and colour by condition */}
-      <Clouds sky={sky} />
+      {/* drifting clouds, density and colour by condition (fallback only) */}
+      {!photoOk && <Clouds sky={sky} />}
 
-      {/* rain, snow and lightning */}
-      <Precipitation kind={kind} intensity={weather.rainIntensity} storm={storm} />
-
-      {/* legibility scrims: keep white text readable over a bright sky */}
+      {/* dark mode, always: a dark veil over the sky so the page stays dark,
+          heaviest at the top where it melts into the nav bar, and at the
+          bottom for legibility — the photo still shows through, moody */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(180deg, rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.10) 16%, transparent 30%, transparent 76%, rgb(0 0 0 / 0.26)), radial-gradient(120% 95% at 50% 42%, transparent 58%, rgb(0 0 0 / 0.30) 100%)',
+            'linear-gradient(180deg, rgb(0 0 0 / 0.85) 0%, rgb(0 0 0 / 0.55) 12%, rgb(0 0 0 / 0.18) 28%, rgb(0 0 0 / 0.18) 62%, rgb(0 0 0 / 0.55) 86%, rgb(0 0 0 / 0.78) 100%), radial-gradient(120% 95% at 50% 42%, transparent 55%, rgb(0 0 0 / 0.30) 100%)',
         }}
       />
+
+      {/* rain, snow and lightning — on top of the veil, so they stay crisp */}
+      <Precipitation kind={kind} intensity={weather.rainIntensity} storm={storm} />
 
       {/* a crisis still paints the sky red — the outage wins over the weather */}
       {crisis === 'island' && (
