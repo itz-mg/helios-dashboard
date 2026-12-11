@@ -127,6 +127,18 @@ function Shell({ children }: { children: React.ReactNode }) {
   const close = () => setOpen(false)
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href))
 
+  // /control is a standalone page reached only by its URL — no nav bar,
+  // no top padding: the board owns the whole screen.
+  if (pathname === '/control') {
+    return (
+      <div className="min-h-dvh bg-black">
+        <main id="main" className="relative z-10 min-h-dvh">
+          {children}
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-dvh">
       <a
