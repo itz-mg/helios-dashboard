@@ -2,16 +2,18 @@
 
 import { useRef, useState } from 'react'
 import { formatNumber, formatPower } from '@/lib/helios/format'
+import { WAVESHARE_PANEL_PHOTO } from '@/lib/helios/panel-photo'
 import { useLive } from './live-provider'
 
 const BASE_TILT = { rx: 54, rz: -10 }
 
 /**
- * Centrepiece of the overview: a big 3D solar panel floating in the middle
- * of the page. It is built from pure CSS 3D — a tilted glass panel with a
- * cell grid, aluminium frame and real thickness — and it is alive: the sun
- * above it and the glow in its cells follow the live irradiance, the shine
- * sweeps the glass, and the whole panel leans gently toward the pointer.
+ * Centrepiece of the overview: the real HELIOS solar panel — the Waveshare
+ * semi-flexible 18 V 10 W panel (435 x 200 mm) the system actually runs on —
+ * floating in the middle of the page. The product photo is tilted in CSS 3D
+ * and stays alive: the sun above it and a warm wash of light across the
+ * cells follow the live irradiance, a shine sweeps the laminate, and the
+ * whole panel leans gently toward the pointer.
  * Purely presentational; it reads the same live state as everything else.
  */
 export function SolarPanelHero() {
@@ -27,7 +29,6 @@ export function SolarPanelHero() {
 
   // 0..1 — how hard the sun is shining right now.
   const sun = hasData ? Math.min(1, Math.max(0.08, irradiance / 1000)) : 0.45
-  const cellGlow = hasData ? Math.min(1, Math.max(0.1, power / 300)) : 0.35
 
   const onMove = (event: React.MouseEvent) => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -57,15 +58,17 @@ export function SolarPanelHero() {
             style={{ transform: `rotateX(${tilt.rx}deg) rotateZ(${tilt.rz}deg)` }}
           >
             <div className="panel-face">
-              <div className="panel-cells" aria-hidden="true">
-                {Array.from({ length: 24 }, (_, i) => (
-                  <span
-                    key={i}
-                    className="panel-cell"
-                    style={{ '--cell-glow': cellGlow } as React.CSSProperties}
-                  />
-                ))}
-              </div>
+              <img
+                className="panel-photo"
+                src={WAVESHARE_PANEL_PHOTO}
+                alt="Waveshare semi-flexible 18 V 10 W solar panel — 72 polycrystalline cells on a white laminate with four mounting grommets"
+                draggable={false}
+              />
+              <div
+                className="panel-sunlight"
+                style={{ '--sun-wash': sun } as React.CSSProperties}
+                aria-hidden="true"
+              />
               <div className="panel-shine" aria-hidden="true" />
             </div>
           </div>
@@ -85,6 +88,9 @@ export function SolarPanelHero() {
           {temperature === undefined || temperature === null ? '—' : `${formatNumber(temperature, 1)} °C`}
         </p>
       </div>
+      <p className="text-center font-mono text-[11px] tracking-[0.14em] text-subtle uppercase">
+        Waveshare semi-flexible · 18 V · 10 W · 435 × 200 mm
+      </p>
     </section>
   )
 }

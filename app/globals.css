@@ -1102,7 +1102,7 @@ h2 {
 }
 
 .panel-float {
-  width: min(680px, 100%);
+  width: min(760px, 100%);
   animation: helios-panel-float 7s ease-in-out infinite;
   transform-style: preserve-3d;
 }
@@ -1114,18 +1114,18 @@ h2 {
   will-change: transform;
 }
 
-/* The panel itself: dark glass, aluminium frame, real thickness. */
+/*
+  The panel itself: the real Waveshare semi-flexible laminate, only 2 mm
+  thick, so the edge is a hairline, not an aluminium frame. The photo
+  carries the white border, the four grommets and the 72 cells.
+*/
 .panel-face {
   position: relative;
   width: 100%;
-  aspect-ratio: 8 / 5;
-  border-radius: 14px;
-  border: 1px solid rgb(148 163 184 / 0.4);
-  outline: 5px solid rgb(148 163 184 / 0.16);
-  outline-offset: -1px;
-  background:
-    radial-gradient(120% 90% at 50% 0%, rgb(255 184 0 / 0.14), transparent 55%),
-    linear-gradient(160deg, #0d1b31, #081120 60%, #0a1424);
+  aspect-ratio: 1505 / 724;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f4f6f8;
   box-shadow:
     0 40px 90px -30px rgb(0 0 0 / 0.9),
     0 0 70px -18px rgb(255 184 0 / 0.35),
@@ -1133,40 +1133,28 @@ h2 {
   transform-style: preserve-3d;
 }
 
-.panel-face::after {
-  content: '';
+.panel-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* Warm wash of live sunlight across the cells, following the irradiance. */
+.panel-sunlight {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  transform: translateZ(-16px);
-  background: #04070d;
-  border: 1px solid rgb(148 163 184 / 0.25);
-}
-
-.panel-cells {
-  position: absolute;
-  inset: 12px;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  grid-template-rows: repeat(4, 1fr);
-  gap: 6px;
-}
-
-.panel-cell {
-  position: relative;
-  border-radius: 3px;
-  border: 1px solid rgb(148 163 184 / 0.16);
-  background: linear-gradient(135deg, #12294d, #0a1730);
-  overflow: hidden;
-}
-
-.panel-cell::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(80% 80% at 50% 40%, rgb(255 184 0 / 0.55), transparent 75%);
-  opacity: var(--cell-glow, 0.35);
+  background: linear-gradient(
+    115deg,
+    rgb(255 196 80 / 0.5),
+    rgb(255 150 20 / 0.28) 55%,
+    transparent 80%
+  );
+  mix-blend-mode: overlay;
+  opacity: var(--sun-wash, 0.45);
   transition: opacity 1s ease;
+  pointer-events: none;
 }
 
 /* A slow diagonal shine sweeping across the glass. */
