@@ -136,7 +136,12 @@ function Shell({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
 
-      <header className="fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-black via-black/85 to-black/55 backdrop-blur-md">
+      {/* The 3D sky runs behind the whole page, including behind this bar:
+          the header is a gradient that fades to transparent at its bottom
+          edge, so the sky shows through and melts into the nav — while the
+          dark top and the backdrop blur keep the wordmark, tabs, status
+          and icons readable. */}
+      <header className="fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-black/85 via-black/50 to-transparent backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-6 md:px-12 lg:px-16">
           <Wordmark />
 

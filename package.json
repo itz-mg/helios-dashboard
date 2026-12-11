@@ -14,9 +14,9 @@
   "dependencies": {
     "@ai-sdk/react": "^4.0.181",
     "@base-ui/react": "^1.5.0",
+    "@influxdata/influxdb-client": "^1.35.0",
     "@vercel/analytics": "1.6.1",
     "ai": "^7.0.177",
-    "@influxdata/influxdb-client": "^1.35.0",
     "chart.js": "^4.4.7",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -32,6 +32,7 @@
     "remark-gfm": "^4.0.1",
     "shadcn": "^4.11.0",
     "tailwind-merge": "^3.3.1",
+    "three": "^0.187.0",
     "tw-animate-css": "^1.4.0",
     "ws": "^8.18.0",
     "zod": "^4.6.7"
@@ -41,6 +42,7 @@
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
     "postcss": "^8.5",
     "tailwindcss": "^4.3.3",
     "typescript": "5.7.3"
