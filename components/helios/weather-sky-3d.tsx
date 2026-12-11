@@ -532,10 +532,13 @@ export function Sky3D({
        so no hard deck edge ever shows. */
     const cloudTexture = makeCloudTexture()
     const decks: Deck[] = [
-      makeDeck(cloudTexture, -40, 10, 280, 170, -0.55, 2, 0.0035),
-      makeDeck(cloudTexture, -65, 18, 320, 190, -0.6, 3, 0.0055),
-      makeDeck(cloudTexture, -95, 26, 360, 210, -0.65, 4, 0.008),
-      makeDeck(cloudTexture, -140, 34, 400, 230, -0.7, 5, 0.011),
+      // drift is deliberately tiny: a cloud feature takes roughly 90 s
+      // (near deck) to 3 min (far deck) to cross the screen, like real
+      // clouds — the old values were ~40x faster and made people queasy
+      makeDeck(cloudTexture, -40, 10, 280, 170, -0.55, 2, 0.00008),
+      makeDeck(cloudTexture, -65, 18, 320, 190, -0.6, 3, 0.00012),
+      makeDeck(cloudTexture, -95, 26, 360, 210, -0.65, 4, 0.00018),
+      makeDeck(cloudTexture, -140, 34, 400, 230, -0.7, 5, 0.00025),
     ]
     for (const deck of decks) scene.add(deck.mesh)
 
