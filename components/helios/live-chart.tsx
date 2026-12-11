@@ -19,10 +19,10 @@ import { useLive } from './live-provider'
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, Filler, Tooltip)
 
-const ACCENT = '#c87555'
-const ACCENT_FILL = 'rgba(200, 117, 85, 0.10)'
-const GRID = '#e7e3da'
-const SUBTLE = '#857f74'
+const ACCENT = '#ffb800'
+const ACCENT_FILL = 'rgba(255, 184, 0, 0.10)'
+const GRID = 'rgba(241, 245, 249, 0.08)'
+const SUBTLE = '#64748b'
 const MONO = '"IBM Plex Mono", ui-monospace, SFMono-Regular, monospace'
 
 const RANGE_MS: Record<string, number> = {
@@ -119,7 +119,7 @@ export function LiveChart({
           legend: { display: false },
           tooltip: {
             displayColors: false,
-            backgroundColor: '#292824',
+            backgroundColor: '#101c31',
             padding: 8,
             cornerRadius: 4,
             titleFont: { family: MONO, size: 10 },

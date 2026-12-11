@@ -1,11 +1,53 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { formatClock, formatNumber, splitPower } from '@/lib/helios/format'
 import type { NodeSlug } from '@/lib/helios/types'
 import { useLive } from './live-provider'
 
 type Kind = 'power' | 'number' | 'percent' | 'fraction' | 'state' | 'signed-power'
+
+/**
+ * Eases the displayed number toward its target whenever telemetry updates,
+ * so readings count up (or down) instead of snapping. Telemetry arrives at
+ * about 2 Hz; the 650 ms ease keeps up without ever lagging behind.
+ */
+function useAnimatedNumber(target: number | null, duration = 650): number | null {
+  const [display, setDisplay] = useState<number | null>(target)
+  const currentRef = useRef<number | null>(target)
+  const rafRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    if (target === null || !Number.isFinite(target)) {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+      currentRef.current = null
+      setDisplay(null)
+      return
+    }
+    const from = currentRef.current ?? target
+    if (from === target) {
+      setDisplay(target)
+      return
+    }
+    const start = performance.now()
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration)
+      const eased = 1 - Math.pow(1 - t, 3)
+      const value = from + (target - from) * eased
+      currentRef.current = value
+      setDisplay(value)
+      if (t < 1) rafRef.current = requestAnimationFrame(tick)
+    }
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+    rafRef.current = requestAnimationFrame(tick)
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+    }
+  }, [target, duration])
+
+  return display
+}
 
 export function LiveReading({
   node,
@@ -31,29 +73,37 @@ export function LiveReading({
   const raw = record?.[metric]
   const timestamp = typeof record?.timestamp === 'string' ? record.timestamp : null
 
+  // Numeric readings count up toward each new telemetry value; state
+  // readings (On/Off, relay names) render directly.
+  const numericRaw =
+    raw === null || raw === undefined || typeof raw === 'boolean' || kind === 'state' ? null : Number(raw)
+  const numericTarget = numericRaw !== null && Number.isFinite(numericRaw) ? numericRaw : null
+  const animated = useAnimatedNumber(numericTarget)
+  const numeric = animated ?? numericTarget
+
   let value: string | undefined
   let displayUnit = unit
 
   if (raw === null || raw === undefined) {
     value = undefined
   } else if (kind === 'power') {
-    const power = splitPower(Number(raw), digits)
+    const power = splitPower(numeric, digits)
     value = power.value
     displayUnit = unit ?? power.unit
   } else if (kind === 'percent') {
-    value = formatNumber(Number(raw), 0)
+    value = formatNumber(numeric, 0)
   } else if (kind === 'fraction') {
-    value = formatNumber(Number(raw) * 100, 0)
+    value = numeric === null ? undefined : formatNumber(numeric * 100, 0)
   } else if (kind === 'state') {
     if (typeof raw === 'boolean') value = raw ? 'On' : 'Off'
     else value = String(raw).charAt(0).toUpperCase() + String(raw).slice(1)
   } else if (kind === 'signed-power') {
-    const numeric = Number(raw)
-    const magnitude = splitPower(Math.abs(numeric), digits)
-    value = `${numeric > 0 ? '+' : numeric < 0 ? '−' : ''}${magnitude.value}`
+    const signed = numeric ?? 0
+    const magnitude = splitPower(Math.abs(signed), digits)
+    value = `${signed > 0 ? '+' : signed < 0 ? '−' : ''}${magnitude.value}`
     displayUnit = unit ?? magnitude.unit
   } else {
-    value = formatNumber(Number(raw), digits)
+    value = formatNumber(numeric, digits)
   }
 
   const resolvedNote = note ?? (timestamp ? `Updated ${formatClock(timestamp)}` : 'Awaiting telemetry')

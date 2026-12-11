@@ -55,7 +55,9 @@ export function ModeControls({ className }: { className?: string }) {
               className={cn(
                 'group flex flex-col gap-1 rounded-lg border px-4 py-3 text-left transition-[background-color,border-color,box-shadow,transform] duration-300',
                 active
-                  ? 'glow-live border-terracotta bg-terracotta/[0.06]'
+                  ? scenario.mode === 'ISLAND'
+                    ? 'alarm-live border-[#ff3366]/70 bg-[#ff3366]/[0.08]'
+                    : 'glow-live border-terracotta bg-terracotta/[0.06]'
                   : 'border-border hover:-translate-y-0.5 hover:border-border-strong hover:bg-foreground/[0.03]',
                 disabled && 'cursor-not-allowed opacity-60',
               )}
@@ -67,8 +69,15 @@ export function ModeControls({ className }: { className?: string }) {
                   <Check className="size-3.5 text-success" strokeWidth={2} aria-hidden="true" />
                 ) : (
                   <span className="relative flex size-1.5 items-center justify-center">
-                    <span className={cn('size-1.5 rounded-full', active ? 'bg-terracotta' : 'bg-border-strong')} />
-                    {active && <span className="ring-live" style={{ color: 'var(--accent)' }} />}
+                    <span
+                      className={cn(
+                        'size-1.5 rounded-full',
+                        active ? (scenario.mode === 'ISLAND' ? 'bg-[#ff3366]' : 'bg-terracotta') : 'bg-border-strong',
+                      )}
+                    />
+                    {active && (
+                      <span className="ring-live" style={{ color: scenario.mode === 'ISLAND' ? '#ff3366' : 'var(--accent)' }} />
+                    )}
                   </span>
                 )}
                 {scenario.label}

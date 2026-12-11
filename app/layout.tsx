@@ -24,12 +24,12 @@ export const metadata: Metadata = {
     template: '%s — HELIOS',
   },
   description:
-    'A calm, honest view of a 12V DC microgrid: energy flow, node telemetry, history and an assistant grounded in the system.',
+    'A dark, cinematic view of a 12V DC microgrid: energy flow, node telemetry, history and an assistant grounded in the system.',
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light',
-  themeColor: '#F7F6F2',
+  colorScheme: 'dark',
+  themeColor: '#0A0F1A',
   width: 'device-width',
   initialScale: 1,
 }
