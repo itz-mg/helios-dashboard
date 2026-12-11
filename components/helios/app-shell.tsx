@@ -194,7 +194,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         )}
       </header>
 
-      <main id="main" className="stage min-h-dvh pt-16">
+      <main id="main" className="stage relative z-10 min-h-dvh pt-16">
         <LiveSeam />
         {children}
       </main>

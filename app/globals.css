@@ -1100,6 +1100,38 @@
   }
 }
 
+/* The living sky: clouds drift across the viewport, stars twinkle, and a
+   new sky fades in when the weather changes. */
+@keyframes helios-cloud-drift {
+  from {
+    transform: translateX(-35vw);
+  }
+  to {
+    transform: translateX(135vw);
+  }
+}
+
+@keyframes helios-twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes helios-sky-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* Crisis: the whole page goes dramatic. The body wash turns deep red, the
    panel gets a red rim light, and the sun's tick ring turns crimson and
    spins faster — while the core keeps shining, because the sun is still up:

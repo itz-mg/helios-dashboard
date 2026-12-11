@@ -123,17 +123,17 @@ export function SolarPanelHero() {
 
       <div className="flex flex-wrap items-baseline justify-center gap-x-8 gap-y-2 text-center">
         <p className="flex items-baseline gap-2">
-          <span className="font-display text-[40px] font-light leading-none tracking-tight text-foreground md:text-[52px]">
+          <span className="font-display text-[40px] font-light leading-none tracking-tight text-foreground drop-shadow-[0_2px_18px_rgb(0_0_0/0.55)] md:text-[52px]">
             {hasData ? formatPower(power) : '—'}
           </span>
-          <span className="text-[13px] text-muted-foreground">{island ? 'generating · grid down' : 'generating now'}</span>
+          <span className="text-[13px] text-muted-foreground drop-shadow-[0_1px_10px_rgb(0_0_0/0.6)]">{island ? 'generating · grid down' : 'generating now'}</span>
         </p>
-        <p className="font-mono text-[12px] tracking-[0.08em] text-subtle">
+        <p className="font-mono text-[12px] tracking-[0.08em] text-subtle drop-shadow-[0_1px_10px_rgb(0_0_0/0.6)]">
           {hasData ? `${formatNumber(irradiance, 0)} W/m²` : '—'} ·{' '}
           {temperature === undefined || temperature === null ? '—' : `${formatNumber(temperature, 1)} °C`}
         </p>
       </div>
-      <p className="text-center font-mono text-[11px] tracking-[0.14em] text-subtle uppercase">
+      <p className="text-center font-mono text-[11px] tracking-[0.14em] text-subtle uppercase drop-shadow-[0_1px_10px_rgb(0_0_0/0.6)]">
         Waveshare semi-flexible · 18 V · 10 W · 435 × 200 mm
       </p>
     </section>

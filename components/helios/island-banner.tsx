@@ -33,8 +33,8 @@ export function IslandBanner() {
         className={cn(
           'mode-in relative overflow-hidden rounded-2xl border border-l-4 px-6 py-6 md:px-8 md:py-7',
           island
-            ? 'alarm-live border-[#ff3366]/50 border-l-[#ff3366] bg-[#ff3366]/[0.14] shadow-[0_0_60px_-12px_rgb(255_51_102/0.6)]'
-            : 'alarm-amber border-[#ff5c00]/50 border-l-[#ff5c00] bg-[#ff5c00]/[0.12]',
+            ? 'alarm-live border-[#ff3366]/50 border-l-[#ff3366] bg-[#20060c]/85 shadow-[0_0_60px_-12px_rgb(255_51_102/0.6)] backdrop-blur-md'
+            : 'alarm-amber border-[#ff5c00]/50 border-l-[#ff5c00] bg-[#1f0e02]/85 backdrop-blur-md',
         )}
         role="status"
       >

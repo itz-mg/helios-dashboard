@@ -50,6 +50,18 @@ export type AiPredictions = {
   grid_prices: number[]
 }
 
+/** The weather HELIOS is living in — it drives the overview sky. */
+export type WeatherCondition = 'clear' | 'partly' | 'cloudy' | 'rain' | 'storm' | 'snow' | 'night'
+
+export type WeatherState = {
+  condition: WeatherCondition
+  cloudCover: number
+  rainIntensity: number
+  temperature: number
+  isDay: boolean
+  label: string
+}
+
 export type AiStatus = {
   timestamp: string
   mode: string
@@ -59,6 +71,7 @@ export type AiStatus = {
   next_action: string
   led_scene?: string
   tariff?: number
+  weather?: WeatherState
   predictions: AiPredictions
 }
 
