@@ -113,7 +113,7 @@ export function LiveReading({
       <p className="text-[14px] text-muted-foreground">{label}</p>
       <p
         className={cn(
-          'tabular flex items-baseline gap-2 font-mono font-normal leading-none tracking-tight',
+          'tabular flex items-baseline gap-2 font-display font-light leading-none tracking-tight',
           size === 'md' && 'text-[34px]',
           size === 'lg' && 'text-[40px] md:text-[44px]',
           size === 'xl' && 'text-[56px] md:text-[72px]',

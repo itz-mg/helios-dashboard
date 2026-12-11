@@ -3,6 +3,7 @@ import { EnergyFlow } from '@/components/helios/energy-flow'
 import { EventLog } from '@/components/helios/event-log'
 import { IslandBanner } from '@/components/helios/island-banner'
 import { LiveNote, LiveBadge, ConnectionStatus } from '@/components/helios/live-status'
+import { SolarPanelHero } from '@/components/helios/solar-panel-hero'
 import { LiveReading } from '@/components/helios/live-reading'
 import { ModeControls } from '@/components/helios/mode-controls'
 import { PageContainer, PageHeader, SectionTitle, TextLink } from '@/components/helios/page'
@@ -17,6 +18,8 @@ export default function OverviewPage() {
       />
 
       <IslandBanner />
+
+      <SolarPanelHero />
 
       <section aria-labelledby="readings-heading" className="flex flex-col gap-6">
         <h2 id="readings-heading" className="sr-only">
@@ -61,7 +64,7 @@ export default function OverviewPage() {
       </section>
 
       <section aria-labelledby="scenarios-heading" className="flex flex-col gap-5">
-        <h2 id="scenarios-heading" className="font-serif text-[22px] leading-tight tracking-[-0.01em]">
+        <h2 id="scenarios-heading" className="font-display text-[22px] font-light leading-tight tracking-[-0.01em]">
           Demo scenarios
         </h2>
         <ModeControls />
@@ -73,7 +76,7 @@ export default function OverviewPage() {
       </section>
 
       <section aria-labelledby="map-heading" className="flex flex-col gap-2">
-        <h2 id="map-heading" className="font-serif text-[22px] leading-tight tracking-[-0.01em]">
+        <h2 id="map-heading" className="font-display text-[22px] font-light leading-tight tracking-[-0.01em]">
           System map
         </h2>
         <EnergyFlow />

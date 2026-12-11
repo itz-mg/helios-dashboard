@@ -139,7 +139,7 @@ function FlowNode({ slug, stem, state }: { slug: NodeSlug; stem: 'below' | 'abov
           />
         </span>
         <span className="tabular font-mono text-[24px] leading-none tracking-tight text-foreground">{live.value}</span>
-        <span className="font-serif text-[20px] leading-tight tracking-[-0.01em]">{node.name}</span>
+        <span className="font-display text-[20px] font-light leading-tight tracking-[-0.01em]">{node.name}</span>
         <span className="flex items-center gap-2 text-[13px] text-subtle">
           {node.role}
           <span aria-hidden="true">·</span>
@@ -172,7 +172,7 @@ function MobileNode({ slug, state }: { slug: NodeSlug; state: SystemState }) {
         <span className="flex items-center gap-4">
           <Icon className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.4} aria-hidden="true" />
           <span className="flex flex-col">
-            <span className="font-serif text-[20px] leading-tight tracking-[-0.01em]">{node.name}</span>
+            <span className="font-display text-[20px] font-light leading-tight tracking-[-0.01em]">{node.name}</span>
             <span className="text-[13px] text-subtle">
               {node.role} · {live.detail}
             </span>

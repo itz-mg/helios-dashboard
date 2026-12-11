@@ -50,7 +50,7 @@ export function IslandBanner() {
             <div className="flex flex-col gap-1">
               <p
                 className={cn(
-                  'font-serif text-[26px] leading-none tracking-tight md:text-[30px]',
+                  'font-display text-[26px] font-light leading-none tracking-tight md:text-[30px]',
                   island ? 'text-[#ff3366]' : 'text-[#ffb800]',
                 )}
               >

@@ -238,7 +238,7 @@ function Panel({
             <Icon className="size-4 text-terracotta" strokeWidth={1.5} aria-hidden="true" />
           </span>
           <div className="flex flex-col gap-0.5">
-            <h2 className="font-serif text-[20px] leading-tight tracking-[-0.01em]">{title}</h2>
+            <h2 className="font-display text-[20px] font-light leading-tight tracking-[-0.01em]">{title}</h2>
             <p className="max-w-[52ch] text-[12.5px] leading-snug text-muted-foreground">{hint}</p>
           </div>
         </div>

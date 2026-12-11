@@ -105,7 +105,7 @@ export function HistoryView() {
 
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-serif text-[22px] leading-tight tracking-[-0.01em]">
+          <h2 className="font-display text-[22px] font-light leading-tight tracking-[-0.01em]">
             {node.name}, last {rangeLabel}
           </h2>
           {source && (
