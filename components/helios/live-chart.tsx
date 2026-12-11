@@ -19,10 +19,10 @@ import { useLive } from './live-provider'
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, Filler, Tooltip)
 
-const ACCENT = '#ffb800'
-const ACCENT_FILL = 'rgba(255, 184, 0, 0.10)'
-const GRID = 'rgba(241, 245, 249, 0.08)'
-const SUBTLE = '#64748b'
+const ACCENT = '#ff5c00'
+const ACCENT_FILL = 'rgba(255, 92, 0, 0.08)'
+const GRID = 'rgba(0, 0, 0, 0.08)'
+const SUBTLE = '#6b7280'
 const MONO = '"IBM Plex Mono", ui-monospace, SFMono-Regular, monospace'
 
 const RANGE_MS: Record<string, number> = {
@@ -119,7 +119,7 @@ export function LiveChart({
           legend: { display: false },
           tooltip: {
             displayColors: false,
-            backgroundColor: '#101c31',
+            backgroundColor: '#111111',
             padding: 8,
             cornerRadius: 4,
             titleFont: { family: MONO, size: 10 },
@@ -208,8 +208,8 @@ export function LiveChart({
 
         {points.length === 0 && !loading && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center">
-            <p className="bg-background px-3 font-serif text-[18px] italic text-muted-foreground">Nothing to plot yet</p>
-            <p className="max-w-[42ch] bg-background px-3 text-[13px] text-subtle">
+            <p className="bg-white px-3 font-serif text-[18px] italic text-muted-foreground">Nothing to plot yet</p>
+            <p className="max-w-[42ch] bg-white px-3 text-[13px] text-subtle">
               {error ?? 'Start the backend with "npm run server" and points will appear here.'}
             </p>
           </div>
@@ -217,13 +217,13 @@ export function LiveChart({
 
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <p className="bg-background px-3 font-serif text-[16px] italic text-subtle">Loading history…</p>
+            <p className="bg-white px-3 font-serif text-[16px] italic text-subtle">Loading history…</p>
           </div>
         )}
 
-        <span className="absolute -top-0.5 left-0 bg-background pr-2 font-mono text-[11px] text-subtle">{unit}</span>
+        <span className="absolute -top-0.5 left-0 bg-white pr-2 font-mono text-[11px] text-subtle">{unit}</span>
         {status !== 'offline' && source === 'memory' && (
-          <span className="absolute right-0 top-0 bg-background pl-2 font-mono text-[10px] tracking-[0.1em] text-subtle">
+          <span className="absolute right-0 top-0 bg-white pl-2 font-mono text-[10px] tracking-[0.1em] text-subtle">
             IN-MEMORY
           </span>
         )}

@@ -101,7 +101,9 @@ export function NodeDetail({ slug }: { slug: string }) {
           hint="The last 24 hours of this node."
           action={<TextLink href="/history">Open history</TextLink>}
         />
-        <LiveChart node={node.slug} range="24h" unit={node.primaryUnit} label={`${node.name} history`} height={300} />
+        <div className="panel rounded-2xl border p-6 md:p-8">
+          <LiveChart node={node.slug} range="24h" unit={node.primaryUnit} label={`${node.name} history`} height={300} />
+        </div>
       </section>
 
       <section className="flex flex-col gap-6">

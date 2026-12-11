@@ -116,10 +116,10 @@ export function ChartFrame({
             aria-hidden="true"
           />
         ))}
-        {unit && <span className="absolute -top-0.5 left-0 bg-background pr-2 font-mono text-[11px] text-subtle">{unit}</span>}
+        {unit && <span className="absolute -top-0.5 left-0 bg-white pr-2 font-mono text-[11px] text-subtle">{unit}</span>}
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center">
-          <p className="bg-background px-3 font-serif text-[18px] italic text-muted-foreground">Nothing to plot yet</p>
-          <p className="bg-background px-3 text-[13px] text-subtle">
+          <p className="bg-white px-3 font-serif text-[18px] italic text-muted-foreground">Nothing to plot yet</p>
+          <p className="bg-white px-3 text-[13px] text-subtle">
             A line appears here once this measurement is recorded.
           </p>
         </div>

@@ -9,35 +9,35 @@ import { useLive } from './live-provider'
 
 type Direction = 'up' | 'down' | null
 
-/** Each node flows in its own film colour: amber solar, mint battery, white load, crimson grid. */
+/** Each node flows in its own colour from the reference picture: orange solar, grey battery, black load, black grid. */
 const TONES: Record<NodeSlug, { particle: string; particleSoft: string; text: string; border: string; hex: string }> = {
   solar: {
-    particle: 'bg-[#ffb800]',
-    particleSoft: 'bg-[#ffb800]/50',
-    text: 'text-[#ffb800]',
-    border: 'border-[#ffb800]',
-    hex: '#ffb800',
+    particle: 'bg-[#ff5c00]',
+    particleSoft: 'bg-[#ff5c00]/50',
+    text: 'text-[#ff5c00]',
+    border: 'border-[#ff5c00]',
+    hex: '#ff5c00',
   },
   battery: {
-    particle: 'bg-[#00d4aa]',
-    particleSoft: 'bg-[#00d4aa]/50',
-    text: 'text-[#00d4aa]',
-    border: 'border-[#00d4aa]',
-    hex: '#00d4aa',
+    particle: 'bg-[#6b7280]',
+    particleSoft: 'bg-[#6b7280]/50',
+    text: 'text-[#6b7280]',
+    border: 'border-[#6b7280]',
+    hex: '#6b7280',
   },
   load: {
-    particle: 'bg-[#e2e8f0]',
-    particleSoft: 'bg-[#e2e8f0]/50',
-    text: 'text-[#e2e8f0]',
-    border: 'border-[#e2e8f0]',
-    hex: '#e2e8f0',
+    particle: 'bg-[#111111]',
+    particleSoft: 'bg-[#111111]/50',
+    text: 'text-[#111111]',
+    border: 'border-[#111111]',
+    hex: '#111111',
   },
   grid: {
-    particle: 'bg-[#ff3366]',
-    particleSoft: 'bg-[#ff3366]/50',
-    text: 'text-[#ff3366]',
-    border: 'border-[#ff3366]',
-    hex: '#ff3366',
+    particle: 'bg-[#111111]',
+    particleSoft: 'bg-[#111111]/50',
+    text: 'text-[#111111]',
+    border: 'border-[#111111]',
+    hex: '#111111',
   },
 }
 
@@ -115,8 +115,8 @@ function FlowNode({ slug, stem, state }: { slug: NodeSlug; stem: 'below' | 'abov
   const node = getNode(slug)!
   const Icon = node.icon
   const live = summary(slug, state)
-  // Exporting to the grid reads as mint (energy leaving); importing reads crimson.
-  const tone = slug === 'grid' && live.direction === 'up' ? TONES.battery : TONES[slug]
+  // Exporting to the grid reads as orange (energy leaving); importing reads black.
+  const tone = slug === 'grid' && live.direction === 'up' ? TONES.solar : TONES[slug]
   const stemEl = <Stem direction={live.direction} active={live.active} tone={tone} />
 
   return (
@@ -155,13 +155,13 @@ function MobileNode({ slug, state }: { slug: NodeSlug; state: SystemState }) {
   const node = getNode(slug)!
   const Icon = node.icon
   const live = summary(slug, state)
-  const tone = slug === 'grid' && live.direction === 'up' ? TONES.battery : TONES[slug]
+  const tone = slug === 'grid' && live.direction === 'up' ? TONES.solar : TONES[slug]
 
   return (
     <li className="relative">
       <span
         className={cn(
-          'absolute -left-[22px] top-1/2 size-[7px] -translate-y-1/2 rounded-full border bg-background',
+          'absolute -left-[22px] top-1/2 size-[7px] -translate-y-1/2 rounded-full border bg-white',
           live.active ? tone.border : 'border-border-strong',
         )}
         aria-hidden="true"
@@ -206,17 +206,17 @@ export function EnergyFlow({ className }: { className?: string }) {
           <span className="sweep-line absolute inset-x-[10%] h-px" />
           <span
             className={cn(
-              'absolute left-1/4 size-[7px] -translate-x-1/2 rounded-full border bg-background',
-              Number(state.solar?.power ?? 0) > 1 ? 'border-[#ffb800]' : 'border-border-strong',
+              'absolute left-1/4 size-[7px] -translate-x-1/2 rounded-full border bg-white',
+              Number(state.solar?.power ?? 0) > 1 ? 'border-[#ff5c00]' : 'border-border-strong',
             )}
           />
           <span
             className={cn(
-              'absolute left-3/4 size-[7px] -translate-x-1/2 rounded-full border bg-background',
-              Math.abs(Number(state.grid?.power ?? 0)) > 1 ? 'border-[#ff3366]' : 'border-border-strong',
+              'absolute left-3/4 size-[7px] -translate-x-1/2 rounded-full border bg-white',
+              Math.abs(Number(state.grid?.power ?? 0)) > 1 ? 'border-[#111111]' : 'border-border-strong',
             )}
           />
-          <span className="absolute left-1/2 -translate-x-1/2 bg-background px-4 font-mono text-[11px] tracking-[0.12em] text-subtle">
+          <span className="absolute left-1/2 -translate-x-1/2 bg-white px-4 font-mono text-[11px] tracking-[0.12em] text-subtle">
             12 V DC BUS
             {busVoltage ? ` · ${formatNumber(busVoltage, 1)} V` : ''}
           </span>

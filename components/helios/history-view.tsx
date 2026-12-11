@@ -114,14 +114,16 @@ export function HistoryView() {
             </span>
           )}
         </div>
-        <LiveChart
-          node={slug}
-          range={range}
-          unit={node.primaryUnit}
-          label={`${node.name} over the last ${rangeLabel}`}
-          height={340}
-          className="mt-4"
-        />
+        <div className="panel rounded-2xl border p-6 md:p-8">
+          <LiveChart
+            node={slug}
+            range={range}
+            unit={node.primaryUnit}
+            label={`${node.name} over the last ${rangeLabel}`}
+            height={340}
+            className="mt-4"
+          />
+        </div>
       </div>
 
       <section aria-label="Summary" className="deck grid grid-cols-1 border-t sm:grid-cols-3">

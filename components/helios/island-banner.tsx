@@ -32,8 +32,8 @@ export function IslandBanner() {
         className={cn(
           'mode-in relative overflow-hidden rounded-2xl border px-6 py-5 md:px-8',
           island
-            ? 'alarm-live border-[#ff3366]/50 bg-[#ff3366]/[0.07]'
-            : 'alarm-amber border-[#ffb800]/50 bg-[#ffb800]/[0.07]',
+            ? 'alarm-live border-[#ff3366]/50 bg-[#ff3366]/[0.12]'
+            : 'alarm-amber border-[#ff5c00]/50 bg-[#ff5c00]/[0.12]',
         )}
         role="status"
       >
@@ -42,7 +42,7 @@ export function IslandBanner() {
             <span
               className={cn(
                 'mt-1 flex size-10 shrink-0 items-center justify-center rounded-full border',
-                island ? 'border-[#ff3366]/60 text-[#ff3366]' : 'border-[#ffb800]/60 text-[#ffb800]',
+                island ? 'border-[#ff3366]/60 text-[#ff3366]' : 'border-[#ff5c00]/60 text-[#ff5c00]',
               )}
             >
               {island ? <ZapOff className="size-5" strokeWidth={1.8} /> : <CloudLightning className="size-5" strokeWidth={1.8} />}
@@ -51,7 +51,7 @@ export function IslandBanner() {
               <p
                 className={cn(
                   'font-display text-[26px] font-light leading-none tracking-tight md:text-[30px]',
-                  island ? 'text-[#ff3366]' : 'text-[#ffb800]',
+                  island ? 'text-[#ff3366]' : 'text-[#ff5c00]',
                 )}
               >
                 {island ? 'Island Mode — grid lost' : 'Storm prep — charging to 95%'}

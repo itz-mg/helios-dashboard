@@ -53,12 +53,12 @@ export function ModeControls({ className }: { className?: string }) {
               disabled={disabled}
               aria-pressed={active}
               className={cn(
-                'group flex flex-col gap-1 rounded-lg border px-4 py-3 text-left transition-[background-color,border-color,box-shadow,transform] duration-300',
+                'group flex flex-col gap-1 rounded-xl border px-4 py-3 text-left text-[#111111] transition-[background-color,border-color,box-shadow,transform] duration-300',
                 active
                   ? scenario.mode === 'ISLAND'
-                    ? 'alarm-live border-[#ff3366]/70 bg-[#ff3366]/[0.08]'
-                    : 'glow-live border-terracotta bg-terracotta/[0.06]'
-                  : 'border-border hover:-translate-y-0.5 hover:border-border-strong hover:bg-foreground/[0.03]',
+                    ? 'alarm-live border-[#ff3366] bg-white'
+                    : 'glow-live border-[#ff5c00] bg-white'
+                  : 'border-black/10 bg-white hover:-translate-y-0.5 hover:border-black/20 hover:shadow-[0_12px_28px_-16px_rgb(0_0_0/0.6)]',
                 disabled && 'cursor-not-allowed opacity-60',
               )}
             >
@@ -72,7 +72,7 @@ export function ModeControls({ className }: { className?: string }) {
                     <span
                       className={cn(
                         'size-1.5 rounded-full',
-                        active ? (scenario.mode === 'ISLAND' ? 'bg-[#ff3366]' : 'bg-terracotta') : 'bg-border-strong',
+                        active ? (scenario.mode === 'ISLAND' ? 'bg-[#ff3366]' : 'bg-terracotta') : 'bg-black/20',
                       )}
                     />
                     {active && (

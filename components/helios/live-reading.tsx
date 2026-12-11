@@ -13,7 +13,7 @@ type Kind = 'power' | 'number' | 'percent' | 'fraction' | 'state' | 'signed-powe
  * so readings count up (or down) instead of snapping. Telemetry arrives at
  * about 2 Hz; the 650 ms ease keeps up without ever lagging behind.
  */
-function useAnimatedNumber(target: number | null, duration = 650): number | null {
+export function useAnimatedNumber(target: number | null, duration = 650): number | null {
   const [display, setDisplay] = useState<number | null>(target)
   const currentRef = useRef<number | null>(target)
   const rafRef = useRef<number | null>(null)

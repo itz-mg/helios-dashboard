@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { formatNumber, formatPower } from '@/lib/helios/format'
 import { WAVESHARE_PANEL_PHOTO } from '@/lib/helios/panel-photo'
 import { useLive } from './live-provider'
+import { useSamples } from './use-samples'
 
 const BASE_TILT = { rx: 54, rz: -10 }
 
@@ -30,6 +31,13 @@ export function SolarPanelHero() {
   // 0..1 — how hard the sun is shining right now.
   const sun = hasData ? Math.min(1, Math.max(0.08, irradiance / 1000)) : 0.45
 
+  // The floating battery card from the reference picture: dark glass,
+  // overlapping the top-right of the panel.
+  const soc = Number(state.battery?.soc ?? 0)
+  const batteryPower = Number(state.battery?.power ?? 0)
+  const socSamples = useSamples((s) => Number(s.battery?.soc ?? NaN))
+  const batteryState = batteryPower < -0.5 ? 'Charging' : batteryPower > 0.5 ? 'Supplying load' : 'Holding charge'
+
   const onMove = (event: React.MouseEvent) => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const rect = sceneRef.current?.getBoundingClientRect()
@@ -40,7 +48,37 @@ export function SolarPanelHero() {
   }
 
   return (
-    <section aria-label="Solar panel" className="flex flex-col items-center gap-2">
+    <section aria-label="Solar panel" className="relative flex flex-col items-center gap-2">
+      <div
+        className="absolute right-0 top-0 hidden w-60 rounded-2xl border border-white/10 bg-black/70 p-4 backdrop-blur-md md:block"
+        aria-label="Battery level"
+      >
+        <p className="text-[12px] text-white/60">Battery level, %</p>
+        <p className="tabular font-display text-[34px] font-light leading-tight text-white">
+          {hasData && Number.isFinite(soc) ? Math.round(soc) : '—'}
+        </p>
+        <svg viewBox="0 0 100 36" preserveAspectRatio="none" className="h-9 w-full" aria-hidden="true">
+          {socSamples.length > 1 && (
+            <polyline
+              points={socSamples
+                .map((v, i) => {
+                  const max = Math.max(...socSamples)
+                  const min = Math.min(...socSamples)
+                  const range = max - min || 1
+                  return `${(i / (socSamples.length - 1)) * 100},${34 - ((v - min) / range) * 28}`
+                })
+                .join(' ')}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="1.5"
+              vectorEffect="non-scaling-stroke"
+              opacity="0.85"
+            />
+          )}
+        </svg>
+        <p className="mt-1 text-[11px] text-white/50">{batteryState} · Optimal</p>
+      </div>
+
       <div
         ref={sceneRef}
         onMouseMove={onMove}
