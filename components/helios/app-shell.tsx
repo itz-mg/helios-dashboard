@@ -62,8 +62,11 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
 /** Sidebar connection line, driven by the live telemetry stream. */
 function SidebarStatus() {
   const { status, state } = useLive()
-  const label =
-    status === 'offline'
+  const mode = state.ai?.mode ?? state.meta.mode
+  const island = mode === 'ISLAND' || !(state.grid?.connected ?? true)
+  const label = island
+    ? 'Grid lost · Island Mode'
+    : status === 'offline'
       ? 'Backend offline'
       : status === 'connecting'
         ? 'Connecting…'
@@ -75,7 +78,7 @@ function SidebarStatus() {
 
   return (
     <p className="flex items-center gap-2 text-[12px] text-white/50">
-      <StatusDot tone={status === 'offline' ? 'down' : status === 'connecting' ? 'idle' : 'up'} />
+      <StatusDot tone={island || status === 'offline' ? 'down' : status === 'connecting' ? 'idle' : 'up'} />
       {label}
     </p>
   )
@@ -83,12 +86,15 @@ function SidebarStatus() {
 
 /** A hair-thin light travelling along the top of the content while data is live. */
 function LiveSeam() {
-  const { status } = useLive()
+  const { status, state } = useLive()
+  const mode = state.ai?.mode ?? state.meta.mode
+  const island = mode === 'ISLAND' || !(state.grid?.connected ?? true)
   return (
     <div
       aria-hidden="true"
       className={cn(
         'seam pointer-events-none fixed inset-x-0 top-16 z-30 h-px transition-opacity duration-700',
+        island && 'seam-crisis',
         status === 'live' || status === 'polling' ? 'opacity-70' : 'opacity-0',
       )}
     />

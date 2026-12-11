@@ -187,13 +187,22 @@ export function OverviewCards() {
     batteryPower < -0.5 ? 'Charging' : batteryPower > 0.5 ? 'Supplying load' : 'Holding charge'
   const latestEvent = events[0]
 
+  // In a crisis the Grid card goes crimson (the grid is the problem) and the
+  // Battery card glows orange (the battery is the lifeline).
+  const mode = state.ai?.mode ?? state.meta.mode
+  const island = mode === 'ISLAND' || !(state.grid?.connected ?? true)
+
   return (
     <div className="stagger grid grid-cols-1 gap-4 md:grid-cols-12">
       <CardShell label="Current Power, W" href="/nodes/solar" className="md:col-span-5 md:row-span-2">
         <BigNumber value={solar.value} unit={solar.unit} />
         <div className="flex flex-col">
           <LegendRow dot="bg-[#ff5c00]" label="Solar" value={formatPower(Math.abs(solarPower))} />
-          <LegendRow dot="bg-[#111111]" label="Grid" value={formatPower(Math.abs(gridPower))} />
+          <LegendRow
+            dot={island ? 'bg-[#ff3366]' : 'bg-[#111111]'}
+            label={island ? 'Grid · LOST' : 'Grid'}
+            value={formatPower(Math.abs(gridPower))}
+          />
           <LegendRow dot="bg-[#9ca3af]" label="Battery" value={formatPower(Math.abs(batteryPower))} />
         </div>
         <div className="mt-auto flex flex-col gap-2">
@@ -216,7 +225,14 @@ export function OverviewCards() {
         <ScaleBar value={Math.abs(loadPower)} max={100} status={levelLabel(Math.abs(loadPower))} />
       </CardShell>
 
-      <CardShell label="Grid exchange, W" href="/nodes/grid" className="md:col-span-4">
+      <CardShell
+        label="Grid exchange, W"
+        href="/nodes/grid"
+        className={cn(
+          'md:col-span-4',
+          island && 'border-[#ff3366] shadow-[0_0_0_1px_#ff3366,0_0_44px_-10px_rgb(255_51_102/0.55)]',
+        )}
+      >
         <BigNumber
           value={`${gridPower > 0 ? '+' : gridPower < 0 ? '−' : ''}${splitPower(Math.abs(gridPower), 0).value}`}
           unit={splitPower(Math.abs(gridPower), 0).unit}
@@ -238,7 +254,14 @@ export function OverviewCards() {
         </div>
       </CardShell>
 
-      <CardShell label="Battery" href="/nodes/battery" className="md:col-span-3">
+      <CardShell
+        label="Battery"
+        href="/nodes/battery"
+        className={cn(
+          'md:col-span-3',
+          island && 'border-[#ff5c00] shadow-[0_0_0_1px_#ff5c00,0_0_44px_-10px_rgb(255_92_0/0.5)]',
+        )}
+      >
         <GaugeArc
           value={soc}
           label="State of charge, %"

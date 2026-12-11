@@ -438,6 +438,12 @@
   animation: helios-seam 6s linear infinite;
 }
 
+/* In a crisis the travelling seam turns crimson and runs faster. */
+.seam-crisis {
+  background-image: linear-gradient(90deg, transparent, #ff3366, transparent);
+  animation-duration: 3s;
+}
+
 /* Tiny equaliser bars for a live connection. */
 @keyframes helios-signal {
   0%,
@@ -1034,20 +1040,139 @@
 }
 
 /* The sun above the panel: an amber orb whose glow follows the irradiance. */
+/* The sun, redrawn modern: a small gradient core, one hairline ring and a
+   slow ring of twelve thin ticks — a dial, not a ball. Its glow follows the
+   live irradiance. */
 .panel-sun {
   position: absolute;
   top: 96px;
   left: 10%;
-  width: 54px;
-  height: 54px;
+  width: 96px;
+  height: 96px;
+  opacity: var(--sun-glow, 0.8);
+  transition: opacity 1s ease;
+}
+
+.panel-sun-core {
+  position: absolute;
+  inset: 30px;
   border-radius: 999px;
   background: radial-gradient(circle at 38% 35%, #ffd9b0, #ff5c00 55%, #e04e00);
   box-shadow:
     0 0 24px 6px rgb(255 92 0 / 0.55),
     0 0 90px 30px rgb(255 92 0 / 0.22);
-  opacity: var(--sun-glow, 0.8);
-  transition: opacity 1s ease;
   animation: helios-sun-breathe 5s ease-in-out infinite;
+}
+
+.panel-sun-ring {
+  position: absolute;
+  inset: 22px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 92 0 / 0.45);
+}
+
+.panel-sun-ticks {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: repeating-conic-gradient(from 0deg, rgb(255 92 0 / 0.5) 0deg 1.5deg, transparent 1.5deg 30deg);
+  -webkit-mask: radial-gradient(circle, transparent 35px, #000 36px, #000 45px, transparent 46px);
+  mask: radial-gradient(circle, transparent 35px, #000 36px, #000 45px, transparent 46px);
+  animation: helios-sun-ticks 40s linear infinite;
+}
+
+@keyframes helios-sun-ticks {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes helios-crisis-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Crisis: the whole page goes dramatic. The body wash turns deep red, the
+   panel gets a red rim light, and the sun's tick ring turns crimson and
+   spins faster — while the core keeps shining, because the sun is still up:
+   it is the grid that is down. */
+body.crisis-island {
+  background-color: #0d0203;
+}
+
+body.crisis-island::before {
+  background-image:
+    radial-gradient(60rem 36rem at 50% -8%, rgb(255 51 102 / 0.28), transparent 70%),
+    radial-gradient(40rem 28rem at 50% 108%, rgb(255 51 102 / 0.18), transparent 70%);
+  animation:
+    helios-drift 38s ease-in-out infinite,
+    helios-crisis-pulse 3.2s ease-in-out infinite;
+}
+
+body.crisis-island .panel-sun-ticks {
+  background: repeating-conic-gradient(from 0deg, rgb(255 51 102 / 0.85) 0deg 1.5deg, transparent 1.5deg 30deg);
+  animation-duration: 8s;
+}
+
+body.crisis-island .panel-sun-ring {
+  border-color: rgb(255 51 102 / 0.65);
+}
+
+body.crisis-island .panel-sun-core {
+  box-shadow:
+    0 0 24px 6px rgb(255 51 102 / 0.6),
+    0 0 90px 30px rgb(255 51 102 / 0.3);
+}
+
+body.crisis-island .panel-face {
+  box-shadow:
+    0 40px 90px -30px rgb(0 0 0 / 0.9),
+    0 0 80px -12px rgb(255 51 102 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.14);
+}
+
+/* Storm: an amber warning wash; the sun dims, as if clouds were coming. */
+body.crisis-storm::before {
+  background-image: radial-gradient(42rem 28rem at 78% -4%, rgb(245 158 11 / 0.2), transparent 68%);
+}
+
+body.crisis-storm .panel-sun-core {
+  opacity: 0.55;
+}
+
+/* Offline: no data, so the page goes grey and the panel goes dark. */
+body.crisis-offline {
+  background-color: #050505;
+}
+
+body.crisis-offline::before {
+  opacity: 0.25;
+}
+
+body.crisis-offline .panel-face {
+  filter: brightness(0.45) saturate(0);
+}
+
+body.crisis-offline .panel-sunlight {
+  opacity: 0 !important;
+}
+
+body.crisis-offline .panel-sun-core {
+  background: radial-gradient(circle at 38% 35%, #d4d4d8, #71717a 55%, #3f3f46);
+  box-shadow: none;
+}
+
+body.crisis-offline .panel-sun-ticks,
+body.crisis-offline .panel-sun-ring {
+  opacity: 0.25;
 }
 
 @keyframes helios-sun-breathe {

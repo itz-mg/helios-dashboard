@@ -28,8 +28,10 @@ export function SolarPanelHero() {
   const temperature = solar?.temperature
   const hasData = status !== 'offline' && solar !== null
 
-  // 0..1 — how hard the sun is shining right now.
-  const sun = hasData ? Math.min(1, Math.max(0.08, irradiance / 1000)) : 0.45
+  // 0..1 — how hard the sun is shining right now; offline it goes grey.
+  const sun = status === 'offline' ? 0.25 : hasData ? Math.min(1, Math.max(0.08, irradiance / 1000)) : 0.45
+  const mode = state.ai?.mode ?? state.meta.mode
+  const island = mode === 'ISLAND' || !(state.grid?.connected ?? true)
 
   // The floating battery card from the reference picture: dark glass,
   // overlapping the top-right of the panel.
@@ -85,11 +87,16 @@ export function SolarPanelHero() {
         onMouseLeave={() => setTilt(BASE_TILT)}
         className="panel-scene relative flex w-full flex-col items-center pt-16"
       >
+        {/* The modern sun: gradient core, hairline ring, slow tick dial. */}
         <span
           className="panel-sun"
           style={{ '--sun-glow': sun } as React.CSSProperties}
           aria-hidden="true"
-        />
+        >
+          <span className="panel-sun-ticks" />
+          <span className="panel-sun-ring" />
+          <span className="panel-sun-core" />
+        </span>
         <div className="panel-float">
           <div
             className="panel-tilt"
@@ -119,7 +126,7 @@ export function SolarPanelHero() {
           <span className="font-display text-[40px] font-light leading-none tracking-tight text-foreground md:text-[52px]">
             {hasData ? formatPower(power) : '—'}
           </span>
-          <span className="text-[13px] text-muted-foreground">generating now</span>
+          <span className="text-[13px] text-muted-foreground">{island ? 'generating · grid down' : 'generating now'}</span>
         </p>
         <p className="font-mono text-[12px] tracking-[0.08em] text-subtle">
           {hasData ? `${formatNumber(irradiance, 0)} W/m²` : '—'} ·{' '}

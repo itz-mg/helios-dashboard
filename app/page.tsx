@@ -1,6 +1,7 @@
 import { EnergyFlow } from '@/components/helios/energy-flow'
 import { EventLog } from '@/components/helios/event-log'
 import { IslandBanner } from '@/components/helios/island-banner'
+import { CrisisBodySync } from '@/components/helios/crisis-shell'
 import { LiveNote, LiveBadge, ConnectionStatus } from '@/components/helios/live-status'
 import { OverviewCards } from '@/components/helios/overview-cards'
 import { SolarPanelHero } from '@/components/helios/solar-panel-hero'
@@ -10,6 +11,7 @@ import { PageContainer, PageHeader, SectionTitle, TextLink } from '@/components/
 export default function OverviewPage() {
   return (
     <PageContainer className="flex flex-col gap-14 md:gap-16">
+      <CrisisBodySync />
       <PageHeader
         eyebrow="Field demonstrator · 12V DC microgrid"
         title="Energy overview"
