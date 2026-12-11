@@ -23,7 +23,7 @@ const markdownComponents = {
     <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[13px]" {...props} />
   ),
   pre: (props: ComponentProps<'pre'>) => (
-    <pre className="mb-4 overflow-x-auto rounded-lg border bg-surface p-4 font-mono text-[13px] leading-relaxed [&_code]:bg-transparent [&_code]:p-0" {...props} />
+    <pre className="mb-4 overflow-x-auto rounded-lg border bg-surface p-4 font-mono text-[13px] leading-relaxed text-[#111111] [&_code]:bg-transparent [&_code]:p-0" {...props} />
   ),
   table: (props: ComponentProps<'table'>) => (
     <div className="mb-4 overflow-x-auto">
@@ -308,7 +308,7 @@ export function AiChat() {
 
             <div
               className={cn(
-                'flex items-end gap-3 rounded-2xl border border-border-strong bg-surface px-4 py-3 transition-colors',
+                'flex items-end gap-3 rounded-2xl border border-border-strong bg-surface px-4 py-3 text-[#111111] transition-colors',
                 'focus-within:border-terracotta',
               )}
             >
@@ -330,7 +330,7 @@ export function AiChat() {
                 type="submit"
                 disabled={busy || !input.trim()}
                 aria-label="Send message"
-                className="mb-1 flex size-9 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-opacity disabled:opacity-25"
+                className="mb-1 flex size-9 shrink-0 items-center justify-center rounded-full bg-[#ff5c00] text-white transition-opacity disabled:opacity-25"
               >
                 {busy ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />

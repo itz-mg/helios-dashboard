@@ -30,7 +30,7 @@ export function PageHeader({
             {eyebrow}
           </p>
         )}
-        <h1 className="text-balance font-serif text-[34px] font-normal leading-[1.1] tracking-[-0.02em] md:text-[42px]">
+        <h1 className="text-balance font-display text-[34px] font-light leading-[1.1] tracking-[-0.02em] md:text-[42px]">
           {title}
         </h1>
         {description && <p className="max-w-[46ch] text-[16px] leading-relaxed text-muted-foreground">{description}</p>}
@@ -44,7 +44,7 @@ export function SectionTitle({ title, hint, action }: { title: string; hint?: st
   return (
     <div className="flex items-end justify-between gap-6">
       <div className="flex flex-col gap-1">
-        <h2 className="font-serif text-[22px] font-normal leading-tight tracking-[-0.01em]">{title}</h2>
+        <h2 className="font-display text-[22px] font-light leading-tight tracking-[-0.01em]">{title}</h2>
         {hint && <p className="text-[14px] text-muted-foreground">{hint}</p>}
       </div>
       {action}
@@ -82,7 +82,7 @@ export function Reading({
       <p className="text-[14px] text-muted-foreground">{label}</p>
       <p
         className={cn(
-          'tabular flex items-baseline gap-2 font-mono font-normal leading-none tracking-tight',
+          'tabular flex items-baseline gap-2 font-display font-light leading-none tracking-tight',
           size === 'md' && 'text-[34px]',
           size === 'lg' && 'text-[40px] md:text-[44px]',
           size === 'xl' && 'text-[56px] md:text-[72px]',
@@ -116,10 +116,10 @@ export function ChartFrame({
             aria-hidden="true"
           />
         ))}
-        {unit && <span className="absolute -top-0.5 left-0 bg-background pr-2 font-mono text-[11px] text-subtle">{unit}</span>}
+        {unit && <span className="absolute -top-0.5 left-0 bg-white pr-2 font-mono text-[11px] text-subtle">{unit}</span>}
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center">
-          <p className="bg-background px-3 font-serif text-[18px] italic text-muted-foreground">Nothing to plot yet</p>
-          <p className="bg-background px-3 text-[13px] text-subtle">
+          <p className="bg-white px-3 font-serif text-[18px] italic text-muted-foreground">Nothing to plot yet</p>
+          <p className="bg-white px-3 text-[13px] text-subtle">
             A line appears here once this measurement is recorded.
           </p>
         </div>

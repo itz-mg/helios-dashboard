@@ -97,6 +97,8 @@ const sim = {
   relays: { essential: true, nonessential: true },
   batteryRelay: 'CLOSED',
   mppt: true,
+  weatherPhase: 0.22,
+  weather: { condition: 'clear', cloudCover: 12, rainIntensity: 0, temperature: 24, isDay: true, label: 'Sunny' },
   lastHardwareAt: 0,
   lastTickAt: Date.now(),
   paused: false,
@@ -111,6 +113,31 @@ function solarCurve(date = new Date()) {
   const sunset = 18.4
   if (hours <= sunrise || hours >= sunset) return 0
   return Math.max(0, 950 * Math.sin((Math.PI * (hours - sunrise)) / (sunset - sunrise)))
+}
+
+/**
+ * The sky the dashboard shows. HELIOS predicts the weather 48 h ahead, and
+ * the overview background lives in it — like the iPhone weather app. The
+ * condition drifts slowly on its own (a random walk through clear -> partly
+ * cloudy -> cloudy -> rain) and the demo scenarios force it: Storm brings a
+ * storm, Peak shift and Sunny clear the sky, Island keeps whatever the sky
+ * was doing. After a storm the sky clears gradually again.
+ */
+const WEATHER = {
+  clear: { label: 'Sunny', cloudCover: 12, rain: 0 },
+  partly: { label: 'Partly cloudy', cloudCover: 38, rain: 0 },
+  cloudy: { label: 'Cloudy', cloudCover: 78, rain: 0 },
+  rain: { label: 'Rainy', cloudCover: 96, rain: 0.55 },
+  storm: { label: 'Stormy', cloudCover: 100, rain: 0.9 },
+  snow: { label: 'Snowy', cloudCover: 96, rain: 0.4 },
+  night: { label: 'Clear night', cloudCover: 8, rain: 0 },
+}
+
+function weatherFromPhase(phase) {
+  if (phase < 0.45) return 'clear'
+  if (phase < 0.65) return 'partly'
+  if (phase < 0.85) return 'cloudy'
+  return 'rain'
 }
 
 /**
@@ -217,6 +244,36 @@ function tick() {
   /* ----- solar --------------------------------------------------------- */
   const targetIrradiance = scenarioIrradiance(sim.mode, now)
   sim.irradiance = lerp(sim.irradiance, targetIrradiance, 0.08)
+
+  /* ----- weather ------------------------------------------------------- */
+  // The sky drifts on its own; the scenarios steer it. Sunny and Peak
+  // clear the sky, Storm brings a storm, Island keeps the sky it had.
+  sim.weatherPhase = clamp(sim.weatherPhase + (Math.random() - 0.5) * 0.004, 0, 1)
+  let weatherCondition = weatherFromPhase(sim.weatherPhase)
+  if (sim.mode === 'STORM_PREP') {
+    weatherCondition = 'storm'
+    sim.weatherPhase = Math.max(sim.weatherPhase, 0.92)
+  } else if (sim.mode === 'PEAK_SHIFT') {
+    weatherCondition = 'clear'
+    sim.weatherPhase = Math.min(sim.weatherPhase, 0.2)
+  }
+  const weatherSpec = WEATHER[weatherCondition]
+  const isDay = sim.irradiance > 50
+  sim.weather.condition = !isDay && weatherCondition !== 'storm' ? 'night' : weatherCondition
+  sim.weather.cloudCover = round(lerp(sim.weather.cloudCover, weatherSpec.cloudCover, 0.02), 1)
+  sim.weather.rainIntensity = round(lerp(sim.weather.rainIntensity, weatherSpec.rain, 0.02), 2)
+  sim.weather.isDay = isDay
+  sim.weather.temperature = round(
+    24 - sim.weather.cloudCover * 0.06 - sim.weather.rainIntensity * 4 + jitter(0.3),
+    1,
+  )
+  sim.weather.label = !isDay
+    ? sim.weather.rainIntensity > 0.3
+      ? 'Rainy night'
+      : weatherCondition === 'storm'
+        ? 'Stormy night'
+        : 'Clear night'
+    : weatherSpec.label
 
   const derating = 1 - Math.max(0, sim.panelTemp - 25) * 0.004
   const solarTarget = (ARRAY_WP * (sim.irradiance / 1000)) * 0.92 * derating * (sim.mppt ? 1 : 0.5)
@@ -391,6 +448,7 @@ function tick() {
         next_action: scenario.nextAction,
         led_scene: scenario.scene,
         tariff: tariffAt(clock),
+        weather: { ...sim.weather },
         predictions: {
           solar_forecast: solarForecast(6, clock),
           load_forecast: loadForecast(6, clock),
@@ -469,6 +527,11 @@ function setMode(mode, { actor = 'operator' } = {}) {
   const previous = sim.mode
   sim.mode = next
   const scenario = SCENARIOS[next]
+
+  // The sky follows the scenario: Sunny clears it, Storm brings a storm.
+  // Island keeps the sky it had; leaving a storm, the sky clears gradually.
+  if (next === 'NORMAL' || next === 'PEAK_SHIFT') sim.weatherPhase = 0.15
+  if (next === 'STORM_PREP') sim.weatherPhase = 0.95
 
   // Mode entry policy — the AI sheds and re-arms loads automatically.
   if (next === 'ISLAND' || next === 'STORM_PREP') {

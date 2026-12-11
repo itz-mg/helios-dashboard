@@ -9,7 +9,39 @@ import { useLive } from './live-provider'
 
 type Direction = 'up' | 'down' | null
 
-function Stem({ direction, active }: { direction: Direction; active: boolean }) {
+/** Each node flows in its own colour from the reference picture: orange solar, grey battery, black load, black grid. */
+const TONES: Record<NodeSlug, { particle: string; particleSoft: string; text: string; border: string; hex: string }> = {
+  solar: {
+    particle: 'bg-[#ff5c00]',
+    particleSoft: 'bg-[#ff5c00]/50',
+    text: 'text-[#ff5c00]',
+    border: 'border-[#ff5c00]',
+    hex: '#ff5c00',
+  },
+  battery: {
+    particle: 'bg-[#6b7280]',
+    particleSoft: 'bg-[#6b7280]/50',
+    text: 'text-[#6b7280]',
+    border: 'border-[#6b7280]',
+    hex: '#6b7280',
+  },
+  load: {
+    particle: 'bg-[#111111]',
+    particleSoft: 'bg-[#111111]/50',
+    text: 'text-[#111111]',
+    border: 'border-[#111111]',
+    hex: '#111111',
+  },
+  grid: {
+    particle: 'bg-[#111111]',
+    particleSoft: 'bg-[#111111]/50',
+    text: 'text-[#111111]',
+    border: 'border-[#111111]',
+    hex: '#111111',
+  },
+}
+
+function Stem({ direction, active, tone }: { direction: Direction; active: boolean; tone: (typeof TONES)[NodeSlug] }) {
   return (
     <span className="relative flex h-12 w-px items-center justify-center" aria-hidden="true">
       <span className="absolute inset-y-0 w-px bg-gradient-to-b from-transparent via-border-strong to-transparent" />
@@ -17,7 +49,8 @@ function Stem({ direction, active }: { direction: Direction; active: boolean }) 
         <>
           <span
             className={cn(
-              'flow-particle absolute size-[5px] rounded-full bg-terracotta',
+              'flow-particle absolute size-[5px] rounded-full',
+              tone.particle,
               direction === 'down'
                 ? 'animate-[helios-flow-down_1.8s_linear_infinite]'
                 : 'animate-[helios-flow-up_1.8s_linear_infinite]',
@@ -25,7 +58,8 @@ function Stem({ direction, active }: { direction: Direction; active: boolean }) 
           />
           <span
             className={cn(
-              'absolute size-[3px] rounded-full bg-terracotta/50',
+              'absolute size-[3px] rounded-full',
+              tone.particleSoft,
               direction === 'down'
                 ? 'animate-[helios-flow-down_1.8s_linear_infinite_-0.9s]'
                 : 'animate-[helios-flow-up_1.8s_linear_infinite_-0.9s]',
@@ -81,7 +115,9 @@ function FlowNode({ slug, stem, state }: { slug: NodeSlug; stem: 'below' | 'abov
   const node = getNode(slug)!
   const Icon = node.icon
   const live = summary(slug, state)
-  const stemEl = <Stem direction={live.direction} active={live.active} />
+  // Exporting to the grid reads as orange (energy leaving); importing reads black.
+  const tone = slug === 'grid' && live.direction === 'up' ? TONES.solar : TONES[slug]
+  const stemEl = <Stem direction={live.direction} active={live.active} tone={tone} />
 
   return (
     <div className="flex flex-col items-center">
@@ -94,15 +130,16 @@ function FlowNode({ slug, stem, state }: { slug: NodeSlug; stem: 'below' | 'abov
           {live.active && <span className="halo" />}
           <Icon
             className={cn(
-              'relative size-5 transition-colors group-hover:text-terracotta',
-              live.active ? 'text-terracotta' : 'text-muted-foreground',
+              'relative size-5 transition-colors',
+              live.active ? tone.text : 'text-muted-foreground',
+              !live.active && 'group-hover:text-terracotta',
             )}
             strokeWidth={1.4}
             aria-hidden="true"
           />
         </span>
         <span className="tabular font-mono text-[24px] leading-none tracking-tight text-foreground">{live.value}</span>
-        <span className="font-serif text-[20px] leading-tight tracking-[-0.01em]">{node.name}</span>
+        <span className="font-display text-[20px] font-light leading-tight tracking-[-0.01em]">{node.name}</span>
         <span className="flex items-center gap-2 text-[13px] text-subtle">
           {node.role}
           <span aria-hidden="true">·</span>
@@ -118,23 +155,24 @@ function MobileNode({ slug, state }: { slug: NodeSlug; state: SystemState }) {
   const node = getNode(slug)!
   const Icon = node.icon
   const live = summary(slug, state)
+  const tone = slug === 'grid' && live.direction === 'up' ? TONES.solar : TONES[slug]
 
   return (
     <li className="relative">
       <span
         className={cn(
-          'absolute -left-[22px] top-1/2 size-[7px] -translate-y-1/2 rounded-full border bg-background',
-          live.active ? 'border-terracotta' : 'border-border-strong',
+          'absolute -left-[22px] top-1/2 size-[7px] -translate-y-1/2 rounded-full border bg-white',
+          live.active ? tone.border : 'border-border-strong',
         )}
         aria-hidden="true"
       >
-        {live.active && <span className="ring-live border-terracotta" style={{ color: 'var(--accent)' }} />}
+        {live.active && <span className="ring-live" style={{ color: tone.hex }} />}
       </span>
       <Link href={`/nodes/${node.slug}`} className="flex items-center justify-between gap-4 py-4">
         <span className="flex items-center gap-4">
           <Icon className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.4} aria-hidden="true" />
           <span className="flex flex-col">
-            <span className="font-serif text-[20px] leading-tight tracking-[-0.01em]">{node.name}</span>
+            <span className="font-display text-[20px] font-light leading-tight tracking-[-0.01em]">{node.name}</span>
             <span className="text-[13px] text-subtle">
               {node.role} · {live.detail}
             </span>
@@ -168,17 +206,17 @@ export function EnergyFlow({ className }: { className?: string }) {
           <span className="sweep-line absolute inset-x-[10%] h-px" />
           <span
             className={cn(
-              'absolute left-1/4 size-[7px] -translate-x-1/2 rounded-full border bg-background',
-              Number(state.solar?.power ?? 0) > 1 ? 'border-terracotta' : 'border-border-strong',
+              'absolute left-1/4 size-[7px] -translate-x-1/2 rounded-full border bg-white',
+              Number(state.solar?.power ?? 0) > 1 ? 'border-[#ff5c00]' : 'border-border-strong',
             )}
           />
           <span
             className={cn(
-              'absolute left-3/4 size-[7px] -translate-x-1/2 rounded-full border bg-background',
-              Math.abs(Number(state.grid?.power ?? 0)) > 1 ? 'border-terracotta' : 'border-border-strong',
+              'absolute left-3/4 size-[7px] -translate-x-1/2 rounded-full border bg-white',
+              Math.abs(Number(state.grid?.power ?? 0)) > 1 ? 'border-[#111111]' : 'border-border-strong',
             )}
           />
-          <span className="absolute left-1/2 -translate-x-1/2 bg-background px-4 font-mono text-[11px] tracking-[0.12em] text-subtle">
+          <span className="absolute left-1/2 -translate-x-1/2 bg-white px-4 font-mono text-[11px] tracking-[0.12em] text-subtle">
             12 V DC BUS
             {busVoltage ? ` · ${formatNumber(busVoltage, 1)} V` : ''}
           </span>

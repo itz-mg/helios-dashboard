@@ -105,7 +105,7 @@ export function HistoryView() {
 
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-serif text-[22px] leading-tight tracking-[-0.01em]">
+          <h2 className="font-display text-[22px] font-light leading-tight tracking-[-0.01em]">
             {node.name}, last {rangeLabel}
           </h2>
           {source && (
@@ -114,14 +114,16 @@ export function HistoryView() {
             </span>
           )}
         </div>
-        <LiveChart
-          node={slug}
-          range={range}
-          unit={node.primaryUnit}
-          label={`${node.name} over the last ${rangeLabel}`}
-          height={340}
-          className="mt-4"
-        />
+        <div className="panel rounded-2xl border p-6 md:p-8">
+          <LiveChart
+            node={slug}
+            range={range}
+            unit={node.primaryUnit}
+            label={`${node.name} over the last ${rangeLabel}`}
+            height={340}
+            className="mt-4"
+          />
+        </div>
       </div>
 
       <section aria-label="Summary" className="deck grid grid-cols-1 border-t sm:grid-cols-3">
